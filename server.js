@@ -18,8 +18,27 @@ const FAUCETPAY_CURRENCY = process.env.FAUCETPAY_CURRENCY || 'TRX';
 const CURRENCY_PRICE_USD = Number(process.env.CURRENCY_PRICE_USD || 0.259);
 
 const statsByAddress = new Map(); // normalizedAddress -> { completedHours: number, totalPaidUsd: number }
-const sessions = new Map();         // sessionId -> { address, deviceId, currentHourStartMs, lastHeartbeatMs, active }
+const sessions = new Map();         // sessionId -> { address, deviceId, deviceFingerprint, currentHourStartMs, lastHeartbeatMs, active }
 const invalidAddresses = new Set(); // adresses rejetées par FaucetPay
+
+function getClientIp(req) {
+  const cfIp = req.headers['cf-connecting-ip'];
+  if (typeof cfIp === 'string' && cfIp.trim()) return cfIp.trim();
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.ip || 'unknown';
+}
+
+function buildDeviceFingerprint(req) {
+  const ip = getClientIp(req);
+  const ua = String(req.headers['user-agent'] || '').trim().toLowerCase();
+  const lang = String(req.headers['accept-language'] || '').trim().toLowerCase();
+  const platform = String(req.headers['sec-ch-ua-platform'] || '').trim().toLowerCase();
+  const raw = `${ip}|${ua}|${lang}|${platform}`;
+  return crypto.createHash('sha256').update(raw).digest('hex');
+}
 
 function normalizeRecipient(raw) {
   return String(raw || '').trim().toLowerCase();
@@ -90,6 +109,7 @@ app.post('/api/session/start', (req, res) => {
 
   const address = normalizeRecipient(req.body.address);
   const deviceId = cleanDeviceId(req.body.deviceId);
+  const deviceFingerprint = buildDeviceFingerprint(req);
 
   if (!address || !isValidEmailOrWallet(address)) {
     return res.status(400).json({
@@ -112,12 +132,12 @@ app.post('/api/session/start', (req, res) => {
     });
   }
 
-  // 1 seule session active par appareil
+  // 1 seule session active par appareil (deviceId OU empreinte appareil)
   for (const s of sessions.values()) {
-    if (s.active && s.deviceId === deviceId) {
+    if (s.active && (s.deviceId === deviceId || s.deviceFingerprint === deviceFingerprint)) {
       return res.status(429).json({
         ok: false,
-        error: 'Une session est déjà active sur cet appareil. Fermez l’autre fenêtre ou attendez la fin de la session.'
+        error: 'Une session est déjà active sur cet appareil. Fermez l’autre fenêtre ou navigateur.'
       });
     }
   }
@@ -139,6 +159,7 @@ app.post('/api/session/start', (req, res) => {
   sessions.set(sessionId, {
     address,
     deviceId,
+    deviceFingerprint,
     currentHourStartMs: now,
     lastHeartbeatMs: now,
     active: true
