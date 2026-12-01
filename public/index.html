@@ -3,39 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minage CoinIMP - Tranches de 1H</title>
+  <title>Minage FaucetPay - 0.002 USD / Heure</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 480px; margin: 30px auto; padding: 16px; text-align: center; background: #121212; color: #fff; }
-    .card { background: #1e1e1e; padding: 20px; border-radius: 12px; }
-    input[type="text"] { width: 92%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: #fff; }
-    button { width: 100%; padding: 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; background: #00c853; color: #000; cursor: pointer; }
-    button:disabled { background: #555; color: #aaa; cursor: not-allowed; }
-    #timer { font-size: 46px; font-weight: bold; margin: 16px 0; color: #00e676; }
-    .small { font-size: 13px; color: #bbb; }
-    .wake { font-size: 13px; color: #ffd54f; margin-top: 8px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 480px;
+      margin: 24px auto;
+      padding: 16px;
+      text-align: center;
+      background: #121212;
+      color: #fff;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 12px;
+      width: 100%;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #fff;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      background: #00c853;
+      color: #000;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #555;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+    #timer {
+      font-size: 46px;
+      font-weight: bold;
+      margin: 16px 0;
+      color: #00e676;
+    }
+    .small {
+      font-size: 13px;
+      color: #bbb;
+      line-height: 1.4;
+    }
+    .wake {
+      font-size: 13px;
+      color: #ffd54f;
+      margin-top: 8px;
+    }
+    .totals {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #333;
+      text-align: left;
+    }
+    .totals p {
+      margin: 8px 0;
+      font-size: 15px;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>Session de Minage (1 Heure)</h2>
-    <p class="small">Restez sur la page pendant 60 min pour valider 1h. Si vous quittez avant la fin de l'heure, la tranche en cours est annulée. Si vous restez 1h30, seule 1h complète est payée.</p>
+    <h2>Session FaucetPay (0.002 USD / 1H)</h2>
+    <p class="small">
+      Restez sur la page pendant 60 min pour recevoir 0.002 USD automatiquement.
+      Si vous quittez avant la fin de l'heure, la tranche en cours est annulée.
+      Le cycle recommence automatiquement chaque heure.
+    </p>
 
-    <input type="text" id="walletInput" placeholder="Votre adresse MintMe (0x...) ou pseudo" />
+    <input type="text" id="faucetpayInput" placeholder="Votre adresse FaucetPay" />
     <div id="timer">60:00</div>
 
-    <p>Heures complètes payées : <strong id="paidHours">0</strong></p>
-    <p>Solde : <strong id="balance">0.0000</strong> MINTME</p>
     <p id="wakeInfo" class="wake">Écran : en attente</p>
 
-    <label style="display:block; margin: 12px 0; font-size: 13px;">
+    <label style="display:block; margin: 12px 0; font-size: 13px; text-align: left;">
       <input type="checkbox" id="agreeCheck" />
-      J'accepte de faire tourner CoinIMP pendant ma session et de garder l'écran actif.
+      J'accepte de faire tourner CoinIMP pendant ma session et de garder l'écran allumé.
     </label>
 
     <button id="startBtn">Démarrer (1h)</button>
+
+    <div class="totals">
+      <p>Nombre d'heures complètes : <strong id="completedHours">0</strong></p>
+      <p>Paiements reçus : <strong id="totalPaidUsd">0.0000 USD</strong></p>
+    </div>
   </div>
 
-  <!-- Votre script CoinIMP -->
   <script src="https://www.hostingcloud.racing/nofj.js"></script>
   <script>
     const COINIMP_SITE_KEY = 'cda7664f50d11bb0176728d522f3a92cc443ee7903b61204f5947de6664efa7c';
@@ -50,11 +116,11 @@
     let running = false;
 
     const timerEl = document.getElementById('timer');
-    const paidHoursEl = document.getElementById('paidHours');
-    const balanceEl = document.getElementById('balance');
+    const completedHoursEl = document.getElementById('completedHours');
+    const totalPaidUsdEl = document.getElementById('totalPaidUsd');
     const wakeInfoEl = document.getElementById('wakeInfo');
     const startBtn = document.getElementById('startBtn');
-    const walletInput = document.getElementById('walletInput');
+    const faucetpayInput = document.getElementById('faucetpayInput');
     const agreeCheck = document.getElementById('agreeCheck');
 
     function formatClock(totalSec) {
@@ -63,7 +129,6 @@
       return `${mins}:${secs}`;
     }
 
-    // Maintient l'écran allumé pour tous les appareils compatibles
     async function requestWakeLock() {
       if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
         try {
@@ -116,20 +181,17 @@
     });
 
     startBtn.addEventListener('click', async () => {
-      const wallet = walletInput.value.trim();
-      if (!wallet) return alert('Écrivez votre adresse MintMe ou un identifiant.');
+      const address = faucetpayInput.value.trim();
+      if (!address) return alert('Entrez votre adresse FaucetPay.');
       if (!agreeCheck.checked) return alert('Cochez la case d’accord avant de démarrer.');
 
       startBtn.disabled = true;
-
-      // 1. Garder l'écran allumé
       await requestWakeLock();
 
-      // 2. Démarrer la session sur le serveur
       const res = await fetch('/api/session/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ wallet })
+        body: JSON.stringify({ address })
       });
       const data = await res.json();
       if (!data.ok) {
@@ -138,10 +200,10 @@
       }
 
       sessionId = data.sessionId;
-      balanceEl.textContent = Number(data.balance).toFixed(4);
+      completedHoursEl.textContent = data.completedHours;
+      totalPaidUsdEl.textContent = `${Number(data.totalPaidUsd).toFixed(4)} USD`;
       running = true;
 
-      // 3. Lancer votre client CoinIMP
       try {
         if (window.Client && typeof Client.Anonymous === 'function') {
           _client = new Client.Anonymous(COINIMP_SITE_KEY, {
@@ -161,7 +223,6 @@
         }
       } catch (e) {}
 
-      // 4. Signal toutes les 25 secondes
       heartbeatId = setInterval(async () => {
         if (!running || document.hidden) return;
         const hb = await fetch('/api/session/heartbeat', {
@@ -175,7 +236,6 @@
         }
       }, 25000);
 
-      // 5. Décompte de 60:00
       countdownId = setInterval(async () => {
         if (!running || document.hidden) return;
         secondsLeft--;
@@ -189,9 +249,10 @@
           });
           const claimData = await claim.json();
           if (claimData.validated) {
-            paidHoursEl.textContent = claimData.paidHours;
-            balanceEl.textContent = Number(claimData.balance).toFixed(4);
+            completedHoursEl.textContent = claimData.completedHours;
+            totalPaidUsdEl.textContent = `${Number(claimData.totalPaidUsd).toFixed(4)} USD`;
           }
+          // Recommence automatiquement pour l'heure suivante
           secondsLeft = HOUR_SECONDS;
           timerEl.textContent = formatClock(secondsLeft);
         }
@@ -205,4 +266,4 @@
     });
   </script>
 </body>
-</html> 
+</html>
