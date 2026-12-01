@@ -5,22 +5,46 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', true);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Réglages du paiement automatique par heure complète
 const REWARD_USD_PER_HOUR = 0.002;
 const ONE_HOUR_MS = 3600 * 1000;
 const HEARTBEAT_TIMEOUT_MS = 45 * 1000;
 
-// Variables d'environnement à configurer dans Railway
 const FAUCETPAY_API_KEY = process.env.FAUCETPAY_API_KEY || '';
-const FAUCETPAY_CURRENCY = process.env.FAUCETPAY_CURRENCY || 'LTC';
-const CURRENCY_PRICE_USD = Number(process.env.CURRENCY_PRICE_USD || 80);
+const FAUCETPAY_CURRENCY = process.env.FAUCETPAY_CURRENCY || 'TRX';
+const CURRENCY_PRICE_USD = Number(process.env.CURRENCY_PRICE_USD || 0.259);
 
-// Suivi en mémoire par adresse FaucetPay et par session
-const statsByAddress = new Map(); // address -> { completedHours: number, totalPaidUsd: number }
-const sessions = new Map();         // sessionId -> { address, currentHourStartMs, lastHeartbeatMs, active }
+const statsByAddress = new Map(); // normalizedAddress -> { completedHours: number, totalPaidUsd: number }
+const sessions = new Map();         // sessionId -> { address, deviceId, currentHourStartMs, lastHeartbeatMs, active }
+const invalidAddresses = new Set(); // adresses rejetées par FaucetPay
+
+function normalizeRecipient(raw) {
+  return String(raw || '').trim().toLowerCase();
+}
+
+function cleanDeviceId(raw) {
+  const val = String(raw || '').trim();
+  return /^[a-zA-Z0-9_-]{12,128}$/.test(val) ? val : '';
+}
+
+function isValidEmailOrWallet(value) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const trxRegex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+  const evmRegex = /^0x[a-fA-F0-9]{40}$/;
+  return emailRegex.test(value) || trxRegex.test(value) || evmRegex.test(value);
+}
+
+function cleanupExpiredSessions() {
+  const now = Date.now();
+  for (const [id, s] of sessions.entries()) {
+    if (s.active && now - s.lastHeartbeatMs > HEARTBEAT_TIMEOUT_MS) {
+      s.active = false;
+    }
+  }
+}
 
 function getUserStats(address) {
   if (!statsByAddress.has(address)) {
@@ -29,7 +53,6 @@ function getUserStats(address) {
   return statsByAddress.get(address);
 }
 
-// Envoi automatique vers FaucetPay
 async function sendFaucetPayReward(address, amountUsd) {
   const coinAmount = amountUsd / CURRENCY_PRICE_USD;
   const satoshis = Math.max(1, Math.round(coinAmount * 1e8));
@@ -53,16 +76,60 @@ async function sendFaucetPayReward(address, amountUsd) {
 
   const data = await response.json();
   if (data.status !== 200) {
-    throw new Error(data.message || 'Erreur FaucetPay');
+    const msg = String(data.message || 'Erreur FaucetPay');
+    if (/not found|invalid|does not exist|user/i.test(msg)) {
+      invalidAddresses.add(address);
+    }
+    throw new Error(msg);
   }
   return { ok: true, payoutId: data.payout_id || null };
 }
 
-// Démarrer une session avec une adresse FaucetPay
 app.post('/api/session/start', (req, res) => {
-  const address = String(req.body.address || '').trim();
-  if (!address) {
-    return res.status(400).json({ ok: false, error: 'Veuillez entrer votre adresse FaucetPay.' });
+  cleanupExpiredSessions();
+
+  const address = normalizeRecipient(req.body.address);
+  const deviceId = cleanDeviceId(req.body.deviceId);
+
+  if (!address || !isValidEmailOrWallet(address)) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Entrez un e-mail FaucetPay valide ou une adresse de portefeuille valide.'
+    });
+  }
+
+  if (!deviceId) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Identifiant d’appareil invalide. Rechargez la page.'
+    });
+  }
+
+  if (invalidAddresses.has(address)) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Cet e-mail ou cette adresse a déjà été refusé par FaucetPay.'
+    });
+  }
+
+  // 1 seule session active par appareil
+  for (const s of sessions.values()) {
+    if (s.active && s.deviceId === deviceId) {
+      return res.status(429).json({
+        ok: false,
+        error: 'Une session est déjà active sur cet appareil. Fermez l’autre fenêtre ou attendez la fin de la session.'
+      });
+    }
+  }
+
+  // 1 seule session active par adresse/e-mail
+  for (const s of sessions.values()) {
+    if (s.active && s.address === address) {
+      return res.status(409).json({
+        ok: false,
+        error: 'Une session est déjà active pour cet e-mail/adresse.'
+      });
+    }
   }
 
   const stats = getUserStats(address);
@@ -71,6 +138,7 @@ app.post('/api/session/start', (req, res) => {
 
   sessions.set(sessionId, {
     address,
+    deviceId,
     currentHourStartMs: now,
     lastHeartbeatMs: now,
     active: true
@@ -84,7 +152,6 @@ app.post('/api/session/start', (req, res) => {
   });
 });
 
-// Vérifier que l'utilisateur est toujours actif sur la page
 app.post('/api/session/heartbeat', (req, res) => {
   const { sessionId } = req.body || {};
   const session = sessions.get(sessionId);
@@ -103,7 +170,6 @@ app.post('/api/session/heartbeat', (req, res) => {
   res.json({ ok: true });
 });
 
-// Valider 1 heure complète (60 min) et envoyer 0.002 USD
 app.post('/api/session/claim-hour', async (req, res) => {
   const { sessionId } = req.body || {};
   const session = sessions.get(sessionId);
@@ -115,7 +181,6 @@ app.post('/api/session/claim-hour', async (req, res) => {
   const now = Date.now();
   const elapsedMs = now - session.currentHourStartMs;
 
-  // Vérification stricte d'1 heure pleine (tolérance de 3 secondes)
   if (elapsedMs < ONE_HOUR_MS - 3000) {
     return res.status(400).json({ validated: false, error: 'Heure non terminée' });
   }
@@ -127,7 +192,6 @@ app.post('/api/session/claim-hour', async (req, res) => {
     stats.completedHours += 1;
     stats.totalPaidUsd = Number((stats.totalPaidUsd + REWARD_USD_PER_HOUR).toFixed(4));
 
-    // Réinitialiser pour la tranche d'1 heure suivante
     session.currentHourStartMs = now;
     session.lastHeartbeatMs = now;
 
@@ -137,11 +201,14 @@ app.post('/api/session/claim-hour', async (req, res) => {
       totalPaidUsd: stats.totalPaidUsd
     });
   } catch (err) {
-    res.status(500).json({ validated: false, error: err.message || 'Erreur paiement FaucetPay' });
+    session.active = false;
+    res.status(400).json({
+      validated: false,
+      error: err.message || 'Paiement refusé par FaucetPay'
+    });
   }
 });
 
-// Annuler la tranche en cours si la personne quitte avant la fin de l'heure
 app.post('/api/session/cancel', express.text({ type: '*/*' }), (req, res) => {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;

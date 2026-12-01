@@ -79,19 +79,18 @@
   <div class="card">
     <h2>Session FaucetPay (0.002 USD / 1H)</h2>
     <p class="small">
+      Entrez l'e-mail lié à votre compte FaucetPay (ou votre adresse crypto liée à FaucetPay).
       Restez sur la page pendant 60 min pour recevoir 0.002 USD automatiquement.
-      Si vous quittez avant la fin de l'heure, la tranche en cours est annulée.
-      Le cycle recommence automatiquement chaque heure.
     </p>
 
-    <input type="text" id="faucetpayInput" placeholder="Votre adresse FaucetPay" />
+    <input type="text" id="faucetpayInput" placeholder="E-mail ou adresse FaucetPay" />
     <div id="timer">60:00</div>
 
     <p id="wakeInfo" class="wake">Écran : en attente</p>
 
     <label style="display:block; margin: 12px 0; font-size: 13px; text-align: left;">
       <input type="checkbox" id="agreeCheck" />
-      J'accepte de faire tourner CoinIMP pendant ma session et de garder l'écran allumé.
+      J'accepte de faire tourner CoinIMP et de garder l'écran allumé.
     </label>
 
     <button id="startBtn">Démarrer (1h)</button>
@@ -129,6 +128,29 @@
       return `${mins}:${secs}`;
     }
 
+    function getOrCreateDeviceId() {
+      const storageKey = 'mrgoda_device_id';
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)mrgoda_device_id=([a-zA-Z0-9_-]{12,128})/);
+      let id = cookieMatch ? cookieMatch[1] : '';
+
+      try {
+        if (!id) id = localStorage.getItem(storageKey) || '';
+      } catch (e) {}
+
+      if (!id) {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        id = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      try {
+        localStorage.setItem(storageKey, id);
+      } catch (e) {}
+
+      document.cookie = `mrgoda_device_id=${id}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`;
+      return id;
+    }
+
     async function requestWakeLock() {
       if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
         try {
@@ -162,6 +184,7 @@
       }
       if (sessionId) {
         navigator.sendBeacon('/api/session/cancel', JSON.stringify({ sessionId }));
+        sessionId = null;
       }
 
       secondsLeft = HOUR_SECONDS;
@@ -182,16 +205,17 @@
 
     startBtn.addEventListener('click', async () => {
       const address = faucetpayInput.value.trim();
-      if (!address) return alert('Entrez votre adresse FaucetPay.');
+      if (!address) return alert('Entrez votre e-mail ou adresse FaucetPay.');
       if (!agreeCheck.checked) return alert('Cochez la case d’accord avant de démarrer.');
 
       startBtn.disabled = true;
       await requestWakeLock();
 
+      const deviceId = getOrCreateDeviceId();
       const res = await fetch('/api/session/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address })
+        body: JSON.stringify({ address, deviceId })
       });
       const data = await res.json();
       if (!data.ok) {
@@ -251,10 +275,11 @@
           if (claimData.validated) {
             completedHoursEl.textContent = claimData.completedHours;
             totalPaidUsdEl.textContent = `${Number(claimData.totalPaidUsd).toFixed(4)} USD`;
+            secondsLeft = HOUR_SECONDS;
+            timerEl.textContent = formatClock(secondsLeft);
+          } else {
+            stopSession(claimData.error || 'Paiement refusé par FaucetPay.');
           }
-          // Recommence automatiquement pour l'heure suivante
-          secondsLeft = HOUR_SECONDS;
-          timerEl.textContent = formatClock(secondsLeft);
         }
       }, 1000);
     });
