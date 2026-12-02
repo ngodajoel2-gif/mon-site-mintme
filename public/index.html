@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -20,6 +20,35 @@
       padding: 20px;
       border-radius: 12px;
       width: 100%;
+    }
+    .signup-box {
+      background: #252a34;
+      border: 1px solid #3a4458;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      text-align: left;
+    }
+    .signup-box p {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      color: #e0e6f0;
+      line-height: 1.4;
+    }
+    .signup-btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px;
+      background: #2979ff;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 8px;
+    }
+    .signup-btn:hover {
+      background: #1c64e0;
     }
     input[type="text"] {
       width: 100%;
@@ -63,6 +92,13 @@
       color: #ffd54f;
       margin-top: 8px;
     }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ff5252;
+      min-height: 20px;
+    }
     .totals {
       margin-top: 18px;
       padding-top: 14px;
@@ -83,10 +119,18 @@
       Restez sur la page pendant 60 min pour recevoir 0.002 USD automatiquement.
     </p>
 
+    <div class="signup-box">
+      <p><strong>Pas encore de compte FaucetPay ?</strong> Créez votre portefeuille gratuitement pour recevoir vos paiements automatiques :</p>
+      <a class="signup-btn" href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener noreferrer">
+        Créer un compte FaucetPay
+      </a>
+    </div>
+
     <input type="text" id="faucetpayInput" placeholder="E-mail ou adresse FaucetPay" />
     <div id="timer">60:00</div>
 
     <p id="wakeInfo" class="wake">Écran : en attente</p>
+    <p id="statusMsg" class="status-msg"></p>
 
     <label style="display:block; margin: 12px 0; font-size: 13px; text-align: left;">
       <input type="checkbox" id="agreeCheck" />
@@ -118,6 +162,7 @@
     const completedHoursEl = document.getElementById('completedHours');
     const totalPaidUsdEl = document.getElementById('totalPaidUsd');
     const wakeInfoEl = document.getElementById('wakeInfo');
+    const statusMsgEl = document.getElementById('statusMsg');
     const startBtn = document.getElementById('startBtn');
     const faucetpayInput = document.getElementById('faucetpayInput');
     const agreeCheck = document.getElementById('agreeCheck');
@@ -170,7 +215,6 @@
     }
 
     function stopSession(message) {
-      if (!running) return;
       running = false;
       clearInterval(countdownId);
       clearInterval(heartbeatId);
@@ -191,7 +235,10 @@
       timerEl.textContent = formatClock(secondsLeft);
       startBtn.disabled = false;
       wakeInfoEl.textContent = 'Écran : en attente';
-      if (message) alert(message);
+      if (message) {
+        statusMsgEl.textContent = message;
+        alert(message);
+      }
     }
 
     document.addEventListener('visibilitychange', async () => {
@@ -208,6 +255,7 @@
       if (!address) return alert('Entrez votre e-mail ou adresse FaucetPay.');
       if (!agreeCheck.checked) return alert('Cochez la case d’accord avant de démarrer.');
 
+      statusMsgEl.textContent = '';
       startBtn.disabled = true;
       await requestWakeLock();
 
@@ -219,8 +267,15 @@
       });
       const data = await res.json();
       if (!data.ok) {
+        clearInterval(countdownId);
+        clearInterval(heartbeatId);
+        running = false;
+        secondsLeft = HOUR_SECONDS;
+        timerEl.textContent = formatClock(secondsLeft);
         startBtn.disabled = false;
-        return alert(data.error || 'Erreur au démarrage.');
+        const msg = data.error || 'Plus de ressources disponibles pour miner.';
+        statusMsgEl.textContent = msg;
+        return alert(msg);
       }
 
       sessionId = data.sessionId;
