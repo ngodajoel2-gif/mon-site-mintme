@@ -25,15 +25,15 @@
       background: #252a34;
       border: 1px solid #3a4458;
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 14px;
       margin: 14px 0;
       text-align: left;
     }
     .signup-box p {
-      margin: 0 0 8px 0;
+      margin: 0 0 10px 0;
       font-size: 13px;
       color: #e0e6f0;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .signup-btn {
       display: inline-block;
@@ -50,10 +50,26 @@
     .signup-btn:hover {
       background: #1c64e0;
     }
-    input[type="text"] {
+    .section-divider {
+      border: 0;
+      border-top: 1px solid #383838;
+      margin: 20px 0 16px 0;
+    }
+    .input-group {
+      text-align: left;
+      margin-top: 6px;
+    }
+    .input-label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #cfd8dc;
+      margin-bottom: 6px;
+    }
+    input[type="email"] {
       width: 100%;
       padding: 12px;
-      margin: 12px 0;
+      margin: 0 0 14px 0;
       border-radius: 8px;
       border: 1px solid #444;
       background: #2a2a2a;
@@ -85,7 +101,7 @@
     .small {
       font-size: 13px;
       color: #bbb;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .wake {
       font-size: 13px;
@@ -115,8 +131,7 @@
   <div class="card">
     <h2>Session FaucetPay (0.002 USD / 1H)</h2>
     <p class="small">
-      Entrez l'e-mail lié à votre compte FaucetPay (ou votre adresse crypto liée à FaucetPay).
-      Restez sur la page pendant 60 min pour recevoir 0.002 USD automatiquement.
+      Entrez l'e-mail lié à votre compte FaucetPay. Restez sur la page pendant 60 min pour recevoir 0.002 USD automatiquement.
     </p>
 
     <div class="signup-box">
@@ -126,7 +141,13 @@
       </a>
     </div>
 
-    <input type="text" id="faucetpayInput" placeholder="E-mail ou adresse FaucetPay" />
+    <hr class="section-divider" />
+
+    <div class="input-group">
+      <label class="input-label" for="faucetpayInput">E-mail FaucetPay</label>
+      <input type="email" id="faucetpayInput" placeholder="E-mail FaucetPay" />
+    </div>
+
     <div id="timer">60:00</div>
 
     <p id="wakeInfo" class="wake">Écran : en attente</p>
@@ -252,7 +273,7 @@
 
     startBtn.addEventListener('click', async () => {
       const address = faucetpayInput.value.trim();
-      if (!address) return alert('Entrez votre e-mail ou adresse FaucetPay.');
+      if (!address) return alert('Entrez votre e-mail FaucetPay.');
       if (!agreeCheck.checked) return alert('Cochez la case d’accord avant de démarrer.');
 
       statusMsgEl.textContent = '';
