@@ -106,6 +106,37 @@ async function markAddressInvalid(address, reason) {
   );
 }
 
+async function checkFaucetPayAddress(address) {
+  if (!FAUCETPAY_API_KEY) {
+    return { valid: true, simulated: true };
+  }
+
+  const params = new URLSearchParams();
+  params.append('api_key', FAUCETPAY_API_KEY);
+  params.append('address', address);
+  params.append('currency', FAUCETPAY_CURRENCY);
+
+  const response = await fetch('https://faucetpay.io/api/v1/checkaddress', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString()
+  });
+
+  const data = await response.json();
+  if (data.status === 200) {
+    return { valid: true };
+  }
+
+  const msg = String(data.message || 'Adresse ou e-mail introuvable sur FaucetPay');
+  console.warn(`[FAUCETPAY CHECKADDRESS REFUS] address=${address} status=${data.status} message=${msg}`);
+
+  if (/not found|invalid|does not exist|user|address/i.test(msg)) {
+    await markAddressInvalid(address, msg);
+  }
+
+  return { valid: false, message: msg };
+}
+
 async function getUserStats(address) {
   await pool.query(
     `INSERT INTO user_stats (address, completed_hours, total_paid_usd)
@@ -148,11 +179,14 @@ async function sendFaucetPayReward(address, amountUsd) {
   const data = await response.json();
   if (data.status !== 200) {
     const msg = String(data.message || 'Erreur FaucetPay');
+    console.error(`[FAUCETPAY SEND ERREUR] address=${address} satoshis=${satoshis} currency=${FAUCETPAY_CURRENCY} status=${data.status} message=${msg}`);
     if (/not found|invalid|does not exist|user/i.test(msg)) {
       await markAddressInvalid(address, msg);
     }
     throw new Error(msg);
   }
+
+  console.log(`[FAUCETPAY SEND OK] address=${address} satoshis=${satoshis} currency=${FAUCETPAY_CURRENCY} payout_id=${data.payout_id || 'n/a'}`);
   return { ok: true, satoshis, payoutId: data.payout_id || null, simulated: false };
 }
 
@@ -204,6 +238,15 @@ app.post('/api/session/start', async (req, res) => {
           error: 'Plus de ressources disponibles pour miner : cette adresse a déjà une session active.'
         });
       }
+    }
+
+    // Vérification immédiate auprès de FaucetPay avant de lancer le chrono
+    const check = await checkFaucetPayAddress(address);
+    if (!check.valid) {
+      return res.status(400).json({
+        ok: false,
+        error: `FaucetPay : ${check.message}`
+      });
     }
 
     const stats = await getUserStats(address);
