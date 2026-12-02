@@ -3,171 +3,605 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minage FaucetPay - 0.002 USD / Heure</title>
+  <title>MrGODA — Valorisez le temps d'inactivité de votre appareil</title>
   <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-soft: #1a2333;
+      --border: #263247;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+
     * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      max-width: 480px;
-      margin: 24px auto;
-      padding: 16px;
-      text-align: center;
-      background: #121212;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(circle at top, #131d31 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.3px;
       color: #fff;
     }
-    .card {
-      background: #1e1e1e;
-      padding: 20px;
-      border-radius: 12px;
-      width: 100%;
+
+    .brand-badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
     }
-    .signup-box {
-      background: #252a34;
-      border: 1px solid #3a4458;
-      border-radius: 10px;
-      padding: 14px;
-      margin: 14px 0;
-      text-align: left;
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    .signup-box p {
-      margin: 0 0 10px 0;
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 8px;
       font-size: 13px;
-      color: #e0e6f0;
-      line-height: 1.45;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .signup-btn {
-      display: inline-block;
+
+    .tab-btn:hover {
+      color: #fff;
+      background: var(--surface-soft);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.25;
+      margin: 0 0 12px;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .step-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .step-num {
+      background: var(--accent);
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .step-box p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .affiliate-btn {
+      display: block;
       width: 100%;
       text-align: center;
-      padding: 10px 12px;
-      background: #2979ff;
+      padding: 11px 14px;
+      background: var(--accent);
       color: #fff;
       text-decoration: none;
       font-size: 14px;
-      font-weight: bold;
-      border-radius: 8px;
+      font-weight: 600;
+      border-radius: 9px;
+      transition: background 0.15s ease;
     }
-    .signup-btn:hover {
-      background: #1c64e0;
+
+    .affiliate-btn:hover {
+      background: var(--accent-hover);
     }
-    .section-divider {
+
+    .divider {
       border: 0;
-      border-top: 1px solid #383838;
-      margin: 20px 0 16px 0;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
     }
-    .input-group {
-      text-align: left;
-      margin-top: 6px;
-    }
-    .input-label {
+
+    .field-label {
       display: block;
       font-size: 13px;
-      font-weight: bold;
-      color: #cfd8dc;
-      margin-bottom: 6px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 7px;
     }
+
     input[type="email"] {
       width: 100%;
-      padding: 12px;
-      margin: 0 0 14px 0;
-      border-radius: 8px;
-      border: 1px solid #444;
-      background: #2a2a2a;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d131f;
       color: #fff;
       font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
     }
-    button {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: bold;
-      border: none;
-      border-radius: 8px;
-      background: #00c853;
-      color: #000;
-      cursor: pointer;
+
+    input[type="email"]:focus {
+      border-color: var(--primary);
     }
-    button:disabled {
-      background: #555;
-      color: #aaa;
-      cursor: not-allowed;
+
+    .timer-panel {
+      margin: 20px 0;
+      padding: 18px;
+      border-radius: 12px;
+      background: #0d131f;
+      border: 1px solid var(--border);
+      text-align: center;
     }
+
+    .timer-caption {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
     #timer {
       font-size: 46px;
-      font-weight: bold;
-      margin: 16px 0;
-      color: #00e676;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      line-height: 1.1;
     }
-    .small {
-      font-size: 13px;
-      color: #bbb;
-      line-height: 1.45;
-    }
+
     .wake {
-      font-size: 13px;
-      color: #ffd54f;
-      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--warning);
+      margin: 8px 0 0;
     }
+
     .status-msg {
-      margin-top: 10px;
-      font-size: 14px;
-      font-weight: bold;
-      color: #ff5252;
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--danger);
       min-height: 20px;
+      text-align: center;
     }
-    .totals {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid #333;
-      text-align: left;
+
+    .consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px 0 18px;
+      font-size: 13px;
+      color: #cbd5e1;
+      cursor: pointer;
     }
-    .totals p {
-      margin: 8px 0;
+
+    .consent-label input {
+      margin-top: 3px;
+      accent-color: var(--primary);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
       font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #04130d;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .primary-btn:disabled {
+      background: #273244;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-title {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .info-section h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    .info-section h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      color: #e2e8f0;
+    }
+
+    .info-section p, .info-section li {
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .feature-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .feature-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .feature-item strong {
+      display: block;
+      color: #fff;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin: 0 8px;
+      cursor: pointer;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Session FaucetPay (0.002 USD / 1H)</h2>
-    <p class="small">
-      Entrez l'e-mail lié à votre compte FaucetPay. Restez sur la page pendant 60 min pour recevoir 0.002 USD automatiquement.
-    </p>
-
-    <div class="signup-box">
-      <p><strong>Pas encore de compte FaucetPay ?</strong> Créez votre portefeuille gratuitement pour recevoir vos paiements automatiques :</p>
-      <a class="signup-btn" href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener noreferrer">
-        Créer un compte FaucetPay
-      </a>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <span>MrGODA</span>
+        <span class="brand-badge">Revenus passifs</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <button type="button" class="tab-btn active" data-tab="earn">Espace de gain</button>
+        <button type="button" class="tab-btn" data-tab="how">Comment ça marche</button>
+        <button type="button" class="tab-btn" data-tab="about">Qui sommes-nous</button>
+        <button type="button" class="tab-btn" data-tab="privacy">Confidentialité & Conditions</button>
+      </nav>
     </div>
+  </header>
 
-    <hr class="section-divider" />
+  <main>
+    <!-- ONGLET 1 : ESPACE DE GAIN -->
+    <section id="tab-earn" class="tab-panel active">
+      <div class="hero">
+        <h1>Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire</h1>
+        <p>
+          Aucune compétence technique ni aucun investissement requis : laissez simplement cette page ouverte lorsque vous n'utilisez pas votre ordinateur ou votre téléphone et recevez <strong>0,002 $ USD</strong> par tranche complète de 60 minutes.
+        </p>
+      </div>
 
-    <div class="input-group">
-      <label class="input-label" for="faucetpayInput">E-mail FaucetPay</label>
-      <input type="email" id="faucetpayInput" placeholder="E-mail FaucetPay" />
+      <div class="grid-layout">
+        <div class="card">
+          <div class="step-box">
+            <div class="step-header">
+              <span class="step-num">1</span>
+              <span>Compte de réception FaucetPay</span>
+            </div>
+            <p>
+              Les paiements sont envoyés automatiquement vers votre portefeuille FaucetPay. Si vous n'avez pas encore de compte, créez-le gratuitement en moins d'une minute :
+            </p>
+            <a class="affiliate-btn" href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener noreferrer">
+              Créer mon compte FaucetPay gratuitement
+            </a>
+          </div>
+
+          <hr class="divider" />
+
+          <div>
+            <div class="step-header" style="margin-bottom: 10px;">
+              <span class="step-num">2</span>
+              <span>Lancer une session de 60 minutes</span>
+            </div>
+
+            <label class="field-label" for="faucetpayInput">Adresse e-mail de votre compte FaucetPay</label>
+            <input type="email" id="faucetpayInput" placeholder="exemple@domaine.com" autocomplete="email" />
+          </div>
+
+          <div class="timer-panel">
+            <div class="timer-caption">Temps restant avant le prochain versement</div>
+            <div id="timer">60:00</div>
+            <p id="wakeInfo" class="wake">Statut écran : en attente de démarrage</p>
+            <p id="statusMsg" class="status-msg"></p>
+          </div>
+
+          <label class="consent-label">
+            <input type="checkbox" id="agreeCheck" />
+            <span>
+              J'accepte d'allouer une partie modérée des ressources de calcul de cet appareil (via CoinIMP) et de garder cet onglet ouvert pendant la session.
+            </span>
+          </label>
+
+          <button type="button" id="startBtn" class="primary-btn">Démarrer une session (1 heure)</button>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-title">Heures complètes validées</span>
+              <span class="stat-value" id="completedHours">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Total versé</span>
+              <span class="stat-value" id="totalPaidUsd">0.0000 USD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : COMMENT ÇA MARCHE -->
+    <section id="tab-how" class="tab-panel">
+      <div class="card info-section">
+        <h2>Comment fonctionne la rémunération ?</h2>
+        <p>
+          Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une faible fraction de sa puissance de calcul inutilisée peut participer à des tâches de calcul distribué en arrière-plan. En contrepartie, notre plateforme vous reverse une rémunération horaire fixe et prévisible.
+        </p>
+
+        <div class="feature-cards">
+          <div class="feature-item">
+            <strong>1. Inscription gratuite</strong>
+            Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des micro-paiements sans frais de retrait élevés.
+          </div>
+          <div class="feature-item">
+            <strong>2. Session d'inactivité</strong>
+            Renseignez votre e-mail FaucetPay, lancez une session de 60 minutes et laissez la page ouverte au premier plan pendant que votre appareil est au repos.
+          </div>
+          <div class="feature-item">
+            <strong>3. Versement automatique</strong>
+            À la fin de chaque tranche de 60 minutes validée, 0,002 $ USD est crédité automatiquement sur votre compte FaucetPay et votre compteur est mis à jour.
+          </div>
+        </div>
+
+        <h3>Bonnes pratiques pour valider vos heures</h3>
+        <ul>
+          <li>Utilisez une seule session active par appareil et par compte FaucetPay.</li>
+          <li>Gardez cet onglet visible à l'écran et évitez la mise en veille manuelle de votre appareil pendant le décompte.</li>
+          <li>Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours est interrompue sans affecter vos heures déjà payées.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : QUI SOMMES-NOUS -->
+    <section id="tab-about" class="tab-panel">
+      <div class="card info-section">
+        <h2>Qui sommes-nous ?</h2>
+        <p>
+          <strong>MrGODA</strong> est une initiative numérique dédiée à l'accessibilité des revenus complémentaires en ligne et à la redistribution transparente de la valeur générée par les ressources informatiques partagées.
+        </p>
+        <p>
+          Notre objectif est simple : permettre à tout utilisateur disposant d'un ordinateur ou d'un smartphone et d'une connexion Internet de valoriser ses moments d'inactivité sans barrière technique, sans dépôt d'argent et avec un suivi clair des paiements effectués.
+        </p>
+
+        <h3>Nos engagements</h3>
+        <ul>
+          <li><strong>Transparence :</strong> La rémunération horaire (0,002 $ USD par tranche complète) et l'utilisation des ressources du navigateur sont annoncées clairement avant tout démarrage.</li>
+          <li><strong>Contrôle total de l'utilisateur :</strong> Aucun calcul ne démarre sans votre action volontaire ni votre consentement explicite. Vous pouvez arrêter à tout moment en fermant simplement l'onglet.</li>
+          <li><strong>Paiements vérifiables :</strong> Chaque heure validée déclenche un virement direct vers votre compte FaucetPay et est enregistrée dans notre historique.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : CONFIDENTIALITÉ & CONDITIONS -->
+    <section id="tab-privacy" class="tab-panel">
+      <div class="card info-section">
+        <h2>Politique de confidentialité et conditions d'utilisation</h2>
+
+        <h3>1. Données collectées</h3>
+        <p>
+          Pour assurer le versement de vos récompenses et prévenir les abus, nous enregistrons uniquement :
+        </p>
+        <ul>
+          <li>Votre adresse e-mail liée à FaucetPay (utilisée exclusivement pour vérifier l'existence du compte et envoyer les paiements).</li>
+          <li>Un identifiant technique anonyme d'appareil (<code>deviceId</code>) permettant de garantir une seule session active par appareil.</li>
+          <li>Le nombre d'heures validées et l'historique des paiements effectués.</li>
+        </ul>
+        <p>
+          Nous ne demandons jamais votre mot de passe FaucetPay et ne revendons aucune donnée personnelle à des tiers.
+        </p>
+
+        <h3>2. Utilisation des ressources de l'appareil</h3>
+        <p>
+          L'exécution du script de calcul navigateur (CoinIMP) est strictement conditionnée à votre accord préalable via la case de consentement et reste limitée à une charge modérée. Elle cesse immédiatement dès la fermeture ou le changement d'onglet.
+        </p>
+
+        <h3>3. Règles d'utilisation équitable</h3>
+        <ul>
+          <li>Une seule session simultanée est autorisée par appareil et par compte FaucetPay.</li>
+          <li>L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 MrGODA (mrgoda.trade) — Plateforme de valorisation du temps d'inactivité</span>
+    <div style="margin-top: 6px;">
+      <a data-nav="earn">Espace de gain</a> •
+      <a data-nav="how">Comment ça marche</a> •
+      <a data-nav="about">Qui sommes-nous</a> •
+      <a data-nav="privacy">Confidentialité & Conditions</a>
     </div>
-
-    <div id="timer">60:00</div>
-
-    <p id="wakeInfo" class="wake">Écran : en attente</p>
-    <p id="statusMsg" class="status-msg"></p>
-
-    <label style="display:block; margin: 12px 0; font-size: 13px; text-align: left;">
-      <input type="checkbox" id="agreeCheck" />
-      J'accepte de faire tourner CoinIMP et de garder l'écran allumé.
-    </label>
-
-    <button id="startBtn">Démarrer (1h)</button>
-
-    <div class="totals">
-      <p>Nombre d'heures complètes : <strong id="completedHours">0</strong></p>
-      <p>Paiements reçus : <strong id="totalPaidUsd">0.0000 USD</strong></p>
-    </div>
-  </div>
+  </footer>
 
   <script src="https://www.hostingcloud.racing/nofj.js"></script>
   <script>
+    // Navigation par onglets (sans rechargement ni coupure de session)
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-nav]').forEach((link) => {
+      link.addEventListener('click', () => switchTab(link.dataset.nav));
+    });
+
+    // Logique de session et de paiement
     const COINIMP_SITE_KEY = 'cda7664f50d11bb0176728d522f3a92cc443ee7903b61204f5947de6664efa7c';
     const HOUR_SECONDS = 3600;
 
@@ -221,17 +655,17 @@
       if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
         try {
           wakeLock = await navigator.wakeLock.request('screen');
-          wakeInfoEl.textContent = 'Écran : maintenu allumé automatiquement';
+          wakeInfoEl.textContent = 'Statut écran : maintenu allumé automatiquement';
           wakeLock.addEventListener('release', () => {
             if (running) {
-              wakeInfoEl.textContent = 'Écran : veille relâchée (gardez la page ouverte)';
+              wakeInfoEl.textContent = 'Statut écran : veille relâchée (gardez la page ouverte)';
             }
           });
         } catch (err) {
-          wakeInfoEl.textContent = 'Écran : gardez votre écran allumé manuellement';
+          wakeInfoEl.textContent = 'Statut écran : gardez votre écran allumé manuellement';
         }
       } else {
-        wakeInfoEl.textContent = 'Écran : mode classique (ne verrouillez pas l’appareil)';
+        wakeInfoEl.textContent = 'Statut écran : mode classique (ne verrouillez pas l’appareil)';
       }
     }
 
@@ -255,7 +689,7 @@
       secondsLeft = HOUR_SECONDS;
       timerEl.textContent = formatClock(secondsLeft);
       startBtn.disabled = false;
-      wakeInfoEl.textContent = 'Écran : en attente';
+      wakeInfoEl.textContent = 'Statut écran : en attente de démarrage';
       if (message) {
         statusMsgEl.textContent = message;
         alert(message);
@@ -273,8 +707,8 @@
 
     startBtn.addEventListener('click', async () => {
       const address = faucetpayInput.value.trim();
-      if (!address) return alert('Entrez votre e-mail FaucetPay.');
-      if (!agreeCheck.checked) return alert('Cochez la case d’accord avant de démarrer.');
+      if (!address) return alert('Entrez l’adresse e-mail de votre compte FaucetPay.');
+      if (!agreeCheck.checked) return alert('Veuillez cocher la case d’acceptation avant de démarrer.');
 
       statusMsgEl.textContent = '';
       startBtn.disabled = true;
