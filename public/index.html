@@ -397,6 +397,32 @@
       font-size: 15px;
     }
 
+    .trouble-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .trouble-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .trouble-problem {
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .trouble-solution {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin: 0;
+    }
+
     .share-box {
       margin-top: 22px;
       padding: 16px;
@@ -472,6 +498,7 @@
         <nav class="nav-tabs" aria-label="Navigation principale">
           <button type="button" class="tab-btn active" data-tab="earn" id="tabBtnEarn">Espace de gain</button>
           <button type="button" class="tab-btn" data-tab="how" id="tabBtnHow">Comment ça marche</button>
+          <button type="button" class="tab-btn" data-tab="troubleshoot" id="tabBtnTroubleshoot">Dépannage</button>
           <button type="button" class="tab-btn" data-tab="about" id="tabBtnAbout">Qui sommes-nous</button>
           <button type="button" class="tab-btn" data-tab="privacy" id="tabBtnPrivacy">Confidentialité & Conditions</button>
         </nav>
@@ -580,6 +607,47 @@
       </div>
     </section>
 
+    <section id="tab-troubleshoot" class="tab-panel">
+      <div class="card info-section">
+        <h2 id="trTitle">Que faire si le bouton Démarrer ne lance pas la session ?</h2>
+        <p id="trIntro">
+          Voici les situations les plus fréquentes rencontrées par les visiteurs au moment de lancer une session et comment les résoudre facilement :
+        </p>
+
+        <div class="trouble-list">
+          <div class="trouble-item">
+            <div class="trouble-problem" id="trP1">Bloqueur de publicité ou anti-script actif</div>
+            <p class="trouble-solution" id="trS1">Solution : désactivez temporairement votre bloqueur de publicité (AdBlock, uBlock, Brave Shields, etc.) sur mrgoda.trade ou ajoutez le site en liste blanche, puis rechargez la page et cliquez à nouveau sur Démarrer.</p>
+          </div>
+
+          <div class="trouble-item">
+            <div class="trouble-problem" id="trP2">Le navigateur bloque la page ou une extension gêne le fonctionnement</div>
+            <p class="trouble-solution" id="trS2">Solution : changez de navigateur (par exemple essayez Chrome, Edge, Firefox ou le navigateur par défaut de votre téléphone) ou ouvrez le site dans une fenêtre sans extensions bloquantes.</p>
+          </div>
+
+          <div class="trouble-item">
+            <div class="trouble-problem" id="trP3">Adresse e-mail manquante ou case d'acceptation non cochée</div>
+            <p class="trouble-solution" id="trS3">Solution : vérifiez que vous avez bien saisi l'adresse e-mail de votre compte FaucetPay sans espace en trop et que la case d'acceptation sous le minuteur est cochée avant de cliquer sur Démarrer.</p>
+          </div>
+
+          <div class="trouble-item">
+            <div class="trouble-problem" id="trP4">Une session est déjà ouverte dans un autre onglet ou sur le même appareil</div>
+            <p class="trouble-solution" id="trS4">Solution : fermez les autres onglets ou fenêtres mrgoda.trade ouverts sur votre appareil, patientez quelques instants si une session précédente vient d'être fermée, puis relancez.</p>
+          </div>
+
+          <div class="trouble-item">
+            <div class="trouble-problem" id="trP5">La session s'arrête dès que je change d'onglet ou que l'écran se verrouille</div>
+            <p class="trouble-solution" id="trS5">Solution : gardez cet onglet affiché au premier plan et empêchez la mise en veille de l'écran ou de l'appareil pendant la session de 60 minutes.</p>
+          </div>
+
+          <div class="trouble-item">
+            <div class="trouble-problem" id="trP6">VPN, proxy ou connexion internet instable</div>
+            <p class="trouble-solution" id="trS6">Solution : désactivez votre VPN ou proxy s'il bloque la connexion, vérifiez votre réseau internet et réessayez dans un instant si le serveur est brièvement occupé.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-about" class="tab-panel">
       <div class="card info-section">
         <h2 id="aboutTitle">Qui sommes-nous ?</h2>
@@ -646,6 +714,7 @@
     <div style="margin-top: 6px;">
       <a data-nav="earn" id="footEarn">Espace de gain</a> •
       <a data-nav="how" id="footHow">Comment ça marche</a> •
+      <a data-nav="troubleshoot" id="footTroubleshoot">Dépannage</a> •
       <a data-nav="about" id="footAbout">Qui sommes-nous</a> •
       <a data-nav="privacy" id="footPrivacy">Confidentialité & Conditions</a>
     </div>
@@ -738,6 +807,7 @@
       langLabel: 'Langue',
       tabEarn: 'Espace de gain',
       tabHow: 'Comment ça marche',
+      tabTroubleshoot: 'Dépannage',
       tabAbout: 'Qui sommes-nous',
       tabPrivacy: 'Confidentialité & Conditions',
       heroTitle: "Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire",
@@ -770,6 +840,20 @@
       tip1: 'Utilisez une seule session active par appareil et par compte FaucetPay.',
       tip2: 'Gardez cet onglet ouvert et évitez la mise en veille de votre appareil pendant le décompte.',
       tip3: "Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours s'arrête sans toucher à vos gains déjà versés.",
+      trTitle: "Que faire si le bouton Démarrer ne lance pas la session ?",
+      trIntro: "Voici les situations les plus fréquentes rencontrées par les visiteurs au moment de lancer une session et comment les résoudre facilement :",
+      trP1: "Bloqueur de publicité ou anti-script actif",
+      trS1: "Solution : désactivez temporairement votre bloqueur de publicité (AdBlock, uBlock, Brave Shields, etc.) sur mrgoda.trade ou ajoutez le site en liste blanche, puis rechargez la page et cliquez à nouveau sur Démarrer.",
+      trP2: "Le navigateur bloque la page ou une extension gêne le fonctionnement",
+      trS2: "Solution : changez de navigateur (par exemple essayez Chrome, Edge, Firefox ou le navigateur par défaut de votre téléphone) ou ouvrez le site dans une fenêtre sans extensions bloquantes.",
+      trP3: "Adresse e-mail manquante ou case d'acceptation non cochée",
+      trS3: "Solution : vérifiez que vous avez bien saisi l'adresse e-mail de votre compte FaucetPay sans espace en trop et que la case d'acceptation sous le minuteur est cochée avant de cliquer sur Démarrer.",
+      trP4: "Une session est déjà ouverte dans un autre onglet ou sur le même appareil",
+      trS4: "Solution : fermez les autres onglets ou fenêtres mrgoda.trade ouverts sur votre appareil, patientez quelques instants si une session précédente vient d'être fermée, puis relancez.",
+      trP5: "La session s'arrête dès que je change d'onglet ou que l'écran se verrouille",
+      trS5: "Solution : gardez cet onglet affiché au premier plan et empêchez la mise en veille de l'écran ou de l'appareil pendant la session de 60 minutes.",
+      trP6: "VPN, proxy ou connexion internet instable",
+      trS6: "Solution : désactivez votre VPN ou proxy s'il bloque la connexion, vérifiez votre réseau internet et réessayez dans un instant si le serveur est brièvement occupé.",
       aboutTitle: 'Qui sommes-nous ?',
       aboutP1: "L'idée de <strong>MrGODA</strong> est née d'un constat simple issu de l'observation des usages numériques : au cours de toute la vie d'un ordinateur ou d'un smartphone, la majorité du temps d'allumage correspond à des heures d'inactivité ou de sous-utilisation où les capacités matérielles dorment.",
       aboutP2: "La plateforme a été lancée par <strong>deux frères</strong> qui avaient à cœur de permettre à chacun de transformer ce temps d'inactivité en un complément de revenu accessible. Concevoir une infrastructure fiable, équitable et sécurisée a demandé <strong>des années de travail et d'élaboration</strong> afin d'offrir aux utilisateurs une répartition juste de la valeur générée et des <strong>paiements instantanés sans délai</strong>.",
@@ -866,7 +950,7 @@
 
     async function translateStringsToLang(targetLang) {
       if (targetLang === 'fr') return { ...BASE_FR };
-      const cacheKey = 'mrgoda_tr_v2_' + targetLang;
+      const cacheKey = 'mrgoda_tr_v4_' + targetLang;
       try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
         if (cached && cached.dict && typeof cached.dict === 'object') {
@@ -1035,10 +1119,12 @@
       setText('langLabel', t.langLabel);
       setText('tabBtnEarn', t.tabEarn);
       setText('tabBtnHow', t.tabHow);
+      setText('tabBtnTroubleshoot', t.tabTroubleshoot);
       setText('tabBtnAbout', t.tabAbout);
       setText('tabBtnPrivacy', t.tabPrivacy);
       setText('footEarn', t.tabEarn);
       setText('footHow', t.tabHow);
+      setText('footTroubleshoot', t.tabTroubleshoot);
       setText('footAbout', t.tabAbout);
       setText('footPrivacy', t.tabPrivacy);
 
@@ -1071,6 +1157,21 @@
       setText('tip1', t.tip1);
       setText('tip2', t.tip2);
       setText('tip3', t.tip3);
+
+      setText('trTitle', t.trTitle);
+      setText('trIntro', t.trIntro);
+      setText('trP1', t.trP1);
+      setText('trS1', t.trS1);
+      setText('trP2', t.trP2);
+      setText('trS2', t.trS2);
+      setText('trP3', t.trP3);
+      setText('trS3', t.trS3);
+      setText('trP4', t.trP4);
+      setText('trS4', t.trS4);
+      setText('trP5', t.trP5);
+      setText('trS5', t.trS5);
+      setText('trP6', t.trP6);
+      setText('trS6', t.trS6);
 
       setText('aboutTitle', t.aboutTitle);
       setHtml('aboutP1', t.aboutP1);
