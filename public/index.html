@@ -291,6 +291,11 @@
       line-height: 1.1;
     }
 
+    .local-currency-amount {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
     .wake {
       font-size: 12.5px;
       color: var(--warning);
@@ -1066,7 +1071,7 @@
     function formatUsdWithLocal(usdAmount, fixedDecimals) {
       const usdStr = `${Number(usdAmount).toFixed(fixedDecimals)} USD`;
       const localStr = formatLocalAmount(usdAmount);
-      return localStr ? `${usdStr} (${localStr})` : usdStr;
+      return localStr ? `${usdStr} <span class="local-currency-amount">(${localStr})</span>` : usdStr;
     }
 
     function updateDynamicAmounts() {
@@ -1079,7 +1084,7 @@
         heroSub.innerHTML = t.heroSubtitle.replace('{rate}', rateDisplay);
       }
       if (totalPaidEl) {
-        totalPaidEl.textContent = formatUsdWithLocal(lastTotalPaidUsd, 4);
+        totalPaidEl.innerHTML = formatUsdWithLocal(lastTotalPaidUsd, 4);
       }
     }
 
