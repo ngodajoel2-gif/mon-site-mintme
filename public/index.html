@@ -1,23 +1,23 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MrGODA — Valorisez le temps d'inactivité de votre appareil</title>
+  <title>MrGODA — Revenus passifs</title>
   <style>
     :root {
       --bg: #0b0f17;
-      --surface: #131a26;
-      --surface-soft: #1a2333;
-      --border: #263247;
+      --surface: #111827;
+      --surface-soft: #182234;
+      --border: #263248;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #10b981;
       --primary-hover: #059669;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --warning: #fbbf24;
-      --danger: #f87171;
+      --warning: #f59e0b;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; }
@@ -73,6 +73,13 @@
       font-weight: 600;
     }
 
+    .nav-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .nav-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -102,6 +109,34 @@
       border-color: var(--border);
     }
 
+    .lang-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .lang-picker label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .lang-select {
+      background: #0d131f;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
     main {
       flex: 1;
       max-width: 960px;
@@ -110,17 +145,12 @@
       padding: 28px 20px 48px;
     }
 
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .hero {
       text-align: center;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto 28px;
     }
 
@@ -205,9 +235,7 @@
       transition: background 0.15s ease;
     }
 
-    .affiliate-btn:hover {
-      background: var(--accent-hover);
-    }
+    .affiliate-btn:hover { background: var(--accent-hover); }
 
     .divider {
       border: 0;
@@ -235,9 +263,7 @@
       transition: border-color 0.15s ease;
     }
 
-    input[type="email"]:focus {
-      border-color: var(--primary);
-    }
+    input[type="email"]:focus { border-color: var(--primary); }
 
     .timer-panel {
       margin: 20px 0;
@@ -307,9 +333,7 @@
       transition: background 0.15s ease;
     }
 
-    .primary-btn:hover {
-      background: var(--primary-hover);
-    }
+    .primary-btn:hover { background: var(--primary-hover); }
 
     .primary-btn:disabled {
       background: #273244;
@@ -341,26 +365,15 @@
     }
 
     .stat-value {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
       color: #fff;
+      word-break: break-word;
     }
 
-    .info-section h2 {
-      margin-top: 0;
-      font-size: 22px;
-    }
-
-    .info-section h3 {
-      margin: 22px 0 8px;
-      font-size: 16px;
-      color: #e2e8f0;
-    }
-
-    .info-section p, .info-section li {
-      color: var(--muted);
-      font-size: 14.5px;
-    }
+    .info-section h2 { margin-top: 0; font-size: 22px; }
+    .info-section h3 { margin: 22px 0 8px; font-size: 16px; color: #e2e8f0; }
+    .info-section p, .info-section li { color: var(--muted); font-size: 14.5px; }
 
     .feature-cards {
       display: grid;
@@ -427,9 +440,7 @@
       cursor: pointer;
     }
 
-    .copy-btn:hover {
-      background: var(--accent-hover);
-    }
+    .copy-btn:hover { background: var(--accent-hover); }
 
     footer {
       border-top: 1px solid var(--border);
@@ -446,9 +457,7 @@
       cursor: pointer;
     }
 
-    footer a:hover {
-      text-decoration: underline;
-    }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -456,24 +465,33 @@
     <div class="nav-container">
       <div class="brand">
         <span>MrGODA</span>
-        <span class="brand-badge">Revenus passifs</span>
+        <span class="brand-badge" id="brandBadge">Revenus passifs</span>
       </div>
-      <nav class="nav-tabs" aria-label="Navigation principale">
-        <button type="button" class="tab-btn active" data-tab="earn">Espace de gain</button>
-        <button type="button" class="tab-btn" data-tab="how">Comment ça marche</button>
-        <button type="button" class="tab-btn" data-tab="about">Qui sommes-nous</button>
-        <button type="button" class="tab-btn" data-tab="privacy">Confidentialité & Conditions</button>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-tabs" aria-label="Navigation principale">
+          <button type="button" class="tab-btn active" data-tab="earn" id="tabBtnEarn">Espace de gain</button>
+          <button type="button" class="tab-btn" data-tab="how" id="tabBtnHow">Comment ça marche</button>
+          <button type="button" class="tab-btn" data-tab="about" id="tabBtnAbout">Qui sommes-nous</button>
+          <button type="button" class="tab-btn" data-tab="privacy" id="tabBtnPrivacy">Confidentialité & Conditions</button>
+        </nav>
+        <div class="lang-picker">
+          <label for="langSelect" id="langLabel">Langue</label>
+          <select id="langSelect" class="lang-select" aria-label="Language selector">
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+          </select>
+        </div>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- ONGLET 1 : ESPACE DE GAIN -->
     <section id="tab-earn" class="tab-panel active">
       <div class="hero">
-        <h1>Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire</h1>
-        <p>
-          Aucune compétence technique ni aucun investissement requis : laissez simplement cette page ouverte lorsque vous n'utilisez pas votre ordinateur ou votre téléphone et recevez <strong>0,002 $ USD</strong> par tranche complète de 60 minutes.
+        <h1 id="heroTitle">Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire</h1>
+        <p id="heroSubtitle">
+          Aucune compétence technique ni aucun investissement requis : laissez simplement cette page ouverte lorsque vous n'utilisez pas votre ordinateur ou votre téléphone et recevez <strong>0.002 USD</strong> par tranche complète de 60 minutes.
         </p>
       </div>
 
@@ -482,12 +500,12 @@
           <div class="step-box">
             <div class="step-header">
               <span class="step-num">1</span>
-              <span>Compte de réception FaucetPay</span>
+              <span id="step1Title">Compte de réception FaucetPay</span>
             </div>
-            <p>
+            <p id="step1Desc">
               Les paiements sont envoyés instantanément vers votre portefeuille FaucetPay. Si vous n'avez pas encore de compte, créez-le gratuitement en moins d'une minute :
             </p>
-            <a class="affiliate-btn" href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener noreferrer">
+            <a class="affiliate-btn" id="affiliateBtn" href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener noreferrer">
               Créer mon compte FaucetPay gratuitement
             </a>
           </div>
@@ -497,15 +515,15 @@
           <div>
             <div class="step-header" style="margin-bottom: 10px;">
               <span class="step-num">2</span>
-              <span>Lancer une session de 60 minutes</span>
+              <span id="step2Title">Lancer une session de 60 minutes</span>
             </div>
 
-            <label class="field-label" for="faucetpayInput">Adresse e-mail de votre compte FaucetPay</label>
+            <label class="field-label" for="faucetpayInput" id="emailLabel">Adresse e-mail de votre compte FaucetPay</label>
             <input type="email" id="faucetpayInput" placeholder="exemple@domaine.com" autocomplete="email" />
           </div>
 
           <div class="timer-panel">
-            <div class="timer-caption">Temps restant avant le prochain versement</div>
+            <div class="timer-caption" id="timerCaption">Temps restant avant le prochain versement</div>
             <div id="timer">60:00</div>
             <p id="wakeInfo" class="wake">Statut écran : en attente de démarrage</p>
             <p id="statusMsg" class="status-msg"></p>
@@ -513,7 +531,7 @@
 
           <label class="consent-label">
             <input type="checkbox" id="agreeCheck" />
-            <span>
+            <span id="consentText">
               J'accepte d'allouer mon appareil à MrGODA pendant mes heures d'inactivité et de garder cet onglet ouvert pendant la session.
             </span>
           </label>
@@ -522,11 +540,11 @@
 
           <div class="stats-grid">
             <div class="stat-card">
-              <span class="stat-title">Heures complètes validées</span>
+              <span class="stat-title" id="completedHoursLabel">Heures complètes validées</span>
               <span class="stat-value" id="completedHours">0</span>
             </div>
             <div class="stat-card">
-              <span class="stat-title">Total versé</span>
+              <span class="stat-title" id="totalPaidLabel">Total versé</span>
               <span class="stat-value" id="totalPaidUsd">0.0000 USD</span>
             </div>
           </div>
@@ -534,59 +552,57 @@
       </div>
     </section>
 
-    <!-- ONGLET 2 : COMMENT ÇA MARCHE -->
     <section id="tab-how" class="tab-panel">
       <div class="card info-section">
-        <h2>Comment fonctionne la rémunération ?</h2>
-        <p>
+        <h2 id="howTitle">Comment fonctionne la rémunération ?</h2>
+        <p id="howIntro">
           Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.
         </p>
 
         <div class="feature-cards">
           <div class="feature-item">
-            <strong>1. Inscription gratuite</strong>
-            Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des versements instantanés sans délai d'attente.
+            <strong id="feat1Title">1. Inscription gratuite</strong>
+            <span id="feat1Desc">Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des versements instantanés sans délai d'attente.</span>
           </div>
           <div class="feature-item">
-            <strong>2. Session d'inactivité</strong>
-            Renseignez votre e-mail FaucetPay, lancez une session de 60 minutes et laissez la page ouverte pendant que votre appareil est au repos.
+            <strong id="feat2Title">2. Session d'inactivité</strong>
+            <span id="feat2Desc">Renseignez votre e-mail FaucetPay, lancez une session de 60 minutes et laissez la page ouverte pendant que votre appareil est au repos.</span>
           </div>
           <div class="feature-item">
-            <strong>3. Paiement instantané sans délai</strong>
-            Dès la fin de chaque tranche de 60 minutes validée, 0,002 $ USD est envoyé instantanément sur votre compte FaucetPay, sans seuil de retrait bloqué.
+            <strong id="feat3Title">3. Paiement instantané sans délai</strong>
+            <span id="feat3Desc">Dès la fin de chaque tranche de 60 minutes validée, la récompense horaire est envoyée instantanément sur votre compte FaucetPay, sans seuil de retrait bloqué.</span>
           </div>
         </div>
 
-        <h3>Bonnes pratiques pour valider vos heures</h3>
+        <h3 id="tipsTitle">Bonnes pratiques pour valider vos heures</h3>
         <ul>
-          <li>Utilisez une seule session active par appareil et par compte FaucetPay.</li>
-          <li>Gardez cet onglet ouvert et évitez la mise en veille de votre appareil pendant le décompte.</li>
-          <li>Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours s'arrête sans toucher à vos gains déjà versés.</li>
+          <li id="tip1">Utilisez une seule session active par appareil et par compte FaucetPay.</li>
+          <li id="tip2">Gardez cet onglet ouvert et évitez la mise en veille de votre appareil pendant le décompte.</li>
+          <li id="tip3">Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours s'arrête sans toucher à vos gains déjà versés.</li>
         </ul>
       </div>
     </section>
 
-    <!-- ONGLET 3 : QUI SOMMES-NOUS -->
     <section id="tab-about" class="tab-panel">
       <div class="card info-section">
-        <h2>Qui sommes-nous ?</h2>
-        <p>
+        <h2 id="aboutTitle">Qui sommes-nous ?</h2>
+        <p id="aboutP1">
           L'idée de <strong>MrGODA</strong> est née d'un constat simple issu de l'observation des usages numériques : au cours de toute la vie d'un ordinateur ou d'un smartphone, la majorité du temps d'allumage correspond à des heures d'inactivité ou de sous-utilisation où les capacités matérielles dorment.
         </p>
-        <p>
+        <p id="aboutP2">
           La plateforme a été lancée par <strong>deux frères</strong> qui avaient à cœur de permettre à chacun de transformer ce temps d'inactivité en un complément de revenu accessible. Concevoir une infrastructure fiable, équitable et sécurisée a demandé <strong>des années de travail et d'élaboration</strong> afin d'offrir aux utilisateurs une répartition juste de la valeur générée et des <strong>paiements instantanés sans délai</strong>.
         </p>
 
-        <h3>Notre vision et nos engagements</h3>
+        <h3 id="visionTitle">Notre vision et nos engagements</h3>
         <ul>
-          <li><strong>Gain équitable :</strong> Une règle simple et transparente (0,002 $ USD par heure validée) accessible à tous, sans ticket d'entrée financier.</li>
-          <li><strong>Paiements instantanés sans délai :</strong> Chaque tranche de 60 minutes validée déclenche un envoi direct vers votre compte FaucetPay, sans accumulation interminable ni demande de retrait manuelle bloquée.</li>
-          <li><strong>Zéro installation requise :</strong> Tout fonctionne directement depuis votre navigateur, dans le respect de votre consentement et de la sécurité de votre appareil.</li>
+          <li id="vis1"><strong>Gain équitable :</strong> Une règle simple et transparente par heure validée accessible à tous, sans ticket d'entrée financier.</li>
+          <li id="vis2"><strong>Paiements instantanés sans délai :</strong> Chaque tranche de 60 minutes validée déclenche un envoi direct vers votre compte FaucetPay, sans accumulation interminable ni demande de retrait manuelle bloquée.</li>
+          <li id="vis3"><strong>Zéro installation requise :</strong> Tout fonctionne directement depuis votre navigateur, dans le respect de votre consentement et de la sécurité de votre appareil.</li>
         </ul>
 
         <div class="share-box">
-          <strong>Partagez le projet autour de vous</strong>
-          <p style="margin: 0; font-size: 13.5px; color: var(--muted);">
+          <strong id="shareTitle">Partagez le projet autour de vous</strong>
+          <p id="shareDesc" style="margin: 0; font-size: 13.5px; color: var(--muted);">
             Si vous trouvez le projet utile et équitable, partagez <strong>MrGODA</strong> à vos proches, amis ou communautés afin d'aider davantage de personnes à valoriser le temps d'inactivité de leurs appareils :
           </p>
           <div class="share-row">
@@ -597,51 +613,475 @@
       </div>
     </section>
 
-    <!-- ONGLET 4 : CONFIDENTIALITÉ & CONDITIONS -->
     <section id="tab-privacy" class="tab-panel">
       <div class="card info-section">
-        <h2>Politique de confidentialité et conditions d'utilisation</h2>
+        <h2 id="privTitle">Politique de confidentialité et conditions d'utilisation</h2>
 
-        <h3>1. Données collectées</h3>
-        <p>
+        <h3 id="privH1">1. Données collectées</h3>
+        <p id="privP1">
           Pour assurer le versement de vos récompenses et prévenir les abus, nous enregistrons uniquement :
         </p>
         <ul>
-          <li>Votre adresse e-mail liée à FaucetPay (utilisée exclusivement pour vérifier l'existence du compte et envoyer les paiements).</li>
-          <li>Un identifiant technique d'appareil (<code>deviceId</code>) permettant de garantir une seule session active par appareil.</li>
-          <li>Le nombre d'heures validées et l'historique des paiements effectués.</li>
+          <li id="privL1">Votre adresse e-mail liée à FaucetPay (utilisée exclusivement pour vérifier l'existence du compte et envoyer les paiements).</li>
+          <li id="privL2">Un identifiant technique d'appareil (<code>deviceId</code>) permettant de garantir une seule session active par appareil.</li>
+          <li id="privL3">Le nombre d'heures validées et l'historique des paiements effectués.</li>
         </ul>
-        <p>
+        <p id="privP2">
           Nous ne demandons jamais votre mot de passe FaucetPay et ne revendons aucune donnée personnelle à des tiers.
         </p>
 
-        <h3>2. Allocation des ressources de l'appareil</h3>
-        <p>
+        <h3 id="privH2">2. Allocation des ressources de l'appareil</h3>
+        <p id="privP3">
           L'allocation des ressources de l'appareil via le navigateur (CoinIMP) pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.
         </p>
 
-        <h3>3. Règles d'utilisation équitable</h3>
+        <h3 id="privH3">3. Règles d'utilisation équitable</h3>
         <ul>
-          <li>Une seule session simultanée est autorisée par appareil et par compte FaucetPay.</li>
-          <li>L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.</li>
+          <li id="privR1">Une seule session simultanée est autorisée par appareil et par compte FaucetPay.</li>
+          <li id="privR2">L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.</li>
         </ul>
       </div>
     </section>
   </main>
 
   <footer>
-    <span>© 2026 MrGODA (mrgoda.trade) — Plateforme de valorisation du temps d'inactivité</span>
+    <span id="footerCopy">© 2026 MrGODA (mrgoda.trade) — Plateforme de valorisation du temps d'inactivité</span>
     <div style="margin-top: 6px;">
-      <a data-nav="earn">Espace de gain</a> •
-      <a data-nav="how">Comment ça marche</a> •
-      <a data-nav="about">Qui sommes-nous</a> •
-      <a data-nav="privacy">Confidentialité & Conditions</a>
+      <a data-nav="earn" id="footEarn">Espace de gain</a> •
+      <a data-nav="how" id="footHow">Comment ça marche</a> •
+      <a data-nav="about" id="footAbout">Qui sommes-nous</a> •
+      <a data-nav="privacy" id="footPrivacy">Confidentialité & Conditions</a>
     </div>
   </footer>
 
   <script src="https://www.hostingcloud.racing/nofj.js"></script>
   <script>
-    // Navigation par onglets (sans rechargement ni coupure de session)
+    const BASE_HOURLY_USD = 0.002;
+    const CACHE_TTL_MS = 6 * 3600 * 1000;
+
+    const I18N = {
+      fr: {
+        htmlLang: 'fr',
+        pageTitle: 'MrGODA — Revenus passifs',
+        brandBadge: 'Revenus passifs',
+        langLabel: 'Langue',
+        tabEarn: 'Espace de gain',
+        tabHow: 'Comment ça marche',
+        tabAbout: 'Qui sommes-nous',
+        tabPrivacy: 'Confidentialité & Conditions',
+        heroTitle: "Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire",
+        heroSubtitle: 'Aucune compétence technique ni aucun investissement requis : laissez simplement cette page ouverte lorsque vous n\'utilisez pas votre ordinateur ou votre téléphone et recevez <strong>{rate}</strong> par tranche complète de 60 minutes.',
+        step1Title: 'Compte de réception FaucetPay',
+        step1Desc: "Les paiements sont envoyés instantanément vers votre portefeuille FaucetPay. Si vous n'avez pas encore de compte, créez-le gratuitement en moins d'une minute :",
+        affiliateBtn: 'Créer mon compte FaucetPay gratuitement',
+        step2Title: 'Lancer une session de 60 minutes',
+        emailLabel: 'Adresse e-mail de votre compte FaucetPay',
+        emailPlaceholder: 'exemple@domaine.com',
+        timerCaption: 'Temps restant avant le prochain versement',
+        wakeIdle: 'Statut écran : en attente de démarrage',
+        wakeAuto: 'Statut écran : maintenu allumé automatiquement',
+        wakeReleased: 'Statut écran : veille relâchée (gardez la page ouverte)',
+        wakeManual: 'Statut écran : gardez votre écran allumé manuellement',
+        wakeClassic: 'Statut écran : mode classique (ne verrouillez pas l’appareil)',
+        consentText: "J'accepte d'allouer mon appareil à MrGODA pendant mes heures d'inactivité et de garder cet onglet ouvert pendant la session.",
+        startBtn: 'Démarrer une session (1 heure)',
+        completedHoursLabel: 'Heures complètes validées',
+        totalPaidLabel: 'Total versé',
+        howTitle: 'Comment fonctionne la rémunération ?',
+        howIntro: "Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.",
+        feat1Title: '1. Inscription gratuite',
+        feat1Desc: "Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des versements instantanés sans délai d'attente.",
+        feat2Title: "2. Session d'inactivité",
+        feat2Desc: "Renseignez votre e-mail FaucetPay, lancez une session de 60 minutes et laissez la page ouverte pendant que votre appareil est au repos.",
+        feat3Title: '3. Paiement instantané sans délai',
+        feat3Desc: "Dès la fin de chaque tranche de 60 minutes validée, la récompense horaire est envoyée instantanément sur votre compte FaucetPay, sans seuil de retrait bloqué.",
+        tipsTitle: 'Bonnes pratiques pour valider vos heures',
+        tip1: 'Utilisez une seule session active par appareil et par compte FaucetPay.',
+        tip2: 'Gardez cet onglet ouvert et évitez la mise en veille de votre appareil pendant le décompte.',
+        tip3: "Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours s'arrête sans toucher à vos gains déjà versés.",
+        aboutTitle: 'Qui sommes-nous ?',
+        aboutP1: "L'idée de <strong>MrGODA</strong> est née d'un constat simple issu de l'observation des usages numériques : au cours de toute la vie d'un ordinateur ou d'un smartphone, la majorité du temps d'allumage correspond à des heures d'inactivité ou de sous-utilisation où les capacités matérielles dorment.",
+        aboutP2: "La plateforme a été lancée par <strong>deux frères</strong> qui avaient à cœur de permettre à chacun de transformer ce temps d'inactivité en un complément de revenu accessible. Concevoir une infrastructure fiable, équitable et sécurisée a demandé <strong>des années de travail et d'élaboration</strong> afin d'offrir aux utilisateurs une répartition juste de la valeur générée et des <strong>paiements instantanés sans délai</strong>.",
+        visionTitle: 'Notre vision et nos engagements',
+        vis1: "<strong>Gain équitable :</strong> Une règle simple et transparente par heure validée accessible à tous, sans ticket d'entrée financier.",
+        vis2: '<strong>Paiements instantanés sans délai :</strong> Chaque tranche de 60 minutes validée déclenche un envoi direct vers votre compte FaucetPay, sans accumulation interminable ni demande de retrait manuelle bloquée.',
+        vis3: '<strong>Zéro installation requise :</strong> Tout fonctionne directement depuis votre navigateur, dans le respect de votre consentement et de la sécurité de votre appareil.',
+        shareTitle: 'Partagez le projet autour de vous',
+        shareDesc: "Si vous trouvez le projet utile et équitable, partagez <strong>MrGODA</strong> à vos proches, amis ou communautés afin d'aider davantage de personnes à valoriser le temps d'inactivité de leurs appareils :",
+        copyBtn: 'Copier le lien',
+        copiedBtn: 'Lien copié !',
+        privTitle: "Politique de confidentialité et conditions d'utilisation",
+        privH1: '1. Données collectées',
+        privP1: 'Pour assurer le versement de vos récompenses et prévenir les abus, nous enregistrons uniquement :',
+        privL1: "Votre adresse e-mail liée à FaucetPay (utilisée exclusivement pour vérifier l'existence du compte et envoyer les paiements).",
+        privL2: "Un identifiant technique d'appareil (<code>deviceId</code>) permettant de garantir une seule session active par appareil.",
+        privL3: "Le nombre d'heures validées et l'historique des paiements effectués.",
+        privP2: 'Nous ne demandons jamais votre mot de passe FaucetPay et ne revendons aucune donnée personnelle à des tiers.',
+        privH2: "2. Allocation des ressources de l'appareil",
+        privP3: "L'allocation des ressources de l'appareil via le navigateur (CoinIMP) pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.",
+        privH3: "3. Règles d'utilisation équitable",
+        privR1: 'Une seule session simultanée est autorisée par appareil et par compte FaucetPay.',
+        privR2: "L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.",
+        footerCopy: "© 2026 MrGODA (mrgoda.trade) — Plateforme de valorisation du temps d'inactivité",
+        alertMissingEmail: 'Entrez l’adresse e-mail de votre compte FaucetPay.',
+        alertMissingConsent: 'Veuillez cocher la case d’acceptation avant de démarrer.',
+        leftPageCancel: 'Vous avez quitté la page : la tranche en cours est annulée.',
+        noResources: 'Plus de ressources disponibles pour miner.',
+        sessionInterrupted: 'Session interrompue.',
+        payoutRefused: 'Paiement refusé par FaucetPay.'
+      },
+      en: {
+        htmlLang: 'en',
+        pageTitle: 'MrGODA — Passive Income',
+        brandBadge: 'Passive income',
+        langLabel: 'Language',
+        tabEarn: 'Earn Space',
+        tabHow: 'How It Works',
+        tabAbout: 'About Us',
+        tabPrivacy: 'Privacy & Terms',
+        heroTitle: 'Turn your device idle hours into extra income',
+        heroSubtitle: 'No technical skills or upfront investment required: simply keep this tab open when you are not using your computer or phone and earn <strong>{rate}</strong> per completed 60-minute block.',
+        step1Title: 'FaucetPay Receiving Account',
+        step1Desc: 'Payouts are sent instantly to your FaucetPay wallet. If you do not have an account yet, create one for free in under a minute:',
+        affiliateBtn: 'Create my free FaucetPay account',
+        step2Title: 'Start a 60-minute session',
+        emailLabel: 'Your FaucetPay account email address',
+        emailPlaceholder: 'name@example.com',
+        timerCaption: 'Time remaining until the next payout',
+        wakeIdle: 'Screen status: waiting to start',
+        wakeAuto: 'Screen status: kept awake automatically',
+        wakeReleased: 'Screen status: wake lock released (keep page open)',
+        wakeManual: 'Screen status: keep your screen awake manually',
+        wakeClassic: 'Screen status: classic mode (do not lock device)',
+        consentText: 'I agree to allocate my device to MrGODA during idle hours and keep this tab open during the session.',
+        startBtn: 'Start a session (1 hour)',
+        completedHoursLabel: 'Completed hours',
+        totalPaidLabel: 'Total paid',
+        howTitle: 'How does the reward work?',
+        howIntro: 'When your phone or computer stays on without active use, part of its unused computing capacity can help process distributed tasks directly in your browser. In return, our platform provides a clear, immediate hourly reward.',
+        feat1Title: '1. Free sign-up',
+        feat1Desc: 'Create your FaucetPay account with your email address so your wallet is ready for instant payouts with no waiting queue.',
+        feat2Title: '2. Idle session',
+        feat2Desc: 'Enter your FaucetPay email, start a 60-minute session, and leave the page open while your device is idle.',
+        feat3Title: '3. Instant payout with no delay',
+        feat3Desc: 'Once each 60-minute block is validated, the hourly reward is sent instantly to your FaucetPay account with no locked withdrawal threshold.',
+        tipsTitle: 'Best practices to validate your hours',
+        tip1: 'Use only one active session per device and per FaucetPay account.',
+        tip2: 'Keep this tab open and prevent your device from sleeping during the countdown.',
+        tip3: 'If you leave or close the page before 60 minutes finish, the active block stops without affecting already paid earnings.',
+        aboutTitle: 'About Us',
+        aboutP1: 'The idea for <strong>MrGODA</strong> started from a simple observation of everyday tech habits: over the lifetime of a computer or smartphone, most powered-on time is spent idle or underutilized while hardware resources sit unused.',
+        aboutP2: 'The platform was launched by <strong>two brothers</strong> committed to helping anyone turn idle time into accessible extra income. Building a reliable, fair, and secure setup took <strong>years of work and refinement</strong> to deliver fair value sharing and <strong>instant payouts with no delay</strong>.',
+        visionTitle: 'Our vision and commitments',
+        vis1: '<strong>Fair reward:</strong> A simple, transparent rule per validated hour open to everyone, with zero financial entry cost.',
+        vis2: '<strong>Instant payouts with no delay:</strong> Every validated 60-minute block triggers a direct send to your FaucetPay account, without endless grinding or blocked manual withdrawals.',
+        vis3: '<strong>Zero installation required:</strong> Everything runs right in your browser, respecting your consent and device safety.',
+        shareTitle: 'Share the project with others',
+        shareDesc: 'If you find the project useful and fair, share <strong>MrGODA</strong> with friends, family, or communities to help more people put idle device hours to work:',
+        copyBtn: 'Copy link',
+        copiedBtn: 'Link copied!',
+        privTitle: 'Privacy Policy and Terms of Service',
+        privH1: '1. Data collected',
+        privP1: 'To process payouts and prevent abuse, we only record:',
+        privL1: 'Your FaucetPay-linked email address (used solely to verify account eligibility and send payouts).',
+        privL2: 'A technical device identifier (<code>deviceId</code>) to enforce one active session per device.',
+        privL3: 'Validated hours count and payout history.',
+        privP2: 'We never ask for your FaucetPay password and never sell personal data to third parties.',
+        privH2: '2. Device resource allocation',
+        privP3: 'Allocating device resources in the browser (CoinIMP) during idle hours relies on your explicit checkbox consent and stops when the tab is closed or hidden.',
+        privH3: '3. Fair use rules',
+        privR1: 'Only one concurrent session is allowed per device and per FaucetPay account.',
+        privR2: 'Using automated scripts, multiple browsers on one device, or fake addresses results in automatic session blocking.',
+        footerCopy: '© 2026 MrGODA (mrgoda.trade) — Idle time value platform',
+        alertMissingEmail: 'Enter your FaucetPay account email address.',
+        alertMissingConsent: 'Please check the consent box before starting.',
+        leftPageCancel: 'You left the page: the current block has been cancelled.',
+        noResources: 'No mining resources available right now.',
+        sessionInterrupted: 'Session interrupted.',
+        payoutRefused: 'Payout declined by FaucetPay.'
+      },
+      es: {
+        htmlLang: 'es',
+        pageTitle: 'MrGODA — Ingresos pasivos',
+        brandBadge: 'Ingresos pasivos',
+        langLabel: 'Idioma',
+        tabEarn: 'Espacio de ganancias',
+        tabHow: 'Cómo funciona',
+        tabAbout: 'Quiénes somos',
+        tabPrivacy: 'Privacidad y Términos',
+        heroTitle: 'Aprovecha las horas de inactividad de tu dispositivo para generar un ingreso extra',
+        heroSubtitle: 'Sin conocimientos técnicos ni inversión inicial: simplemente deja esta pestaña abierta cuando no uses tu computadora o teléfono y recibe <strong>{rate}</strong> por cada bloque completo de 60 minutos.',
+        step1Title: 'Cuenta de recepción FaucetPay',
+        step1Desc: 'Los pagos se envían al instante a tu billetera FaucetPay. Si aún no tienes cuenta, créala gratis en menos de un minuto:',
+        affiliateBtn: 'Crear mi cuenta FaucetPay gratis',
+        step2Title: 'Iniciar una sesión de 60 minutos',
+        emailLabel: 'Correo electrónico de tu cuenta FaucetPay',
+        emailPlaceholder: 'nombre@dominio.com',
+        timerCaption: 'Tiempo restante hasta el próximo pago',
+        wakeIdle: 'Estado de pantalla: en espera de inicio',
+        wakeAuto: 'Estado de pantalla: mantenida encendida automáticamente',
+        wakeReleased: 'Estado de pantalla: bloqueo liberado (mantén la página abierta)',
+        wakeManual: 'Estado de pantalla: mantén la pantalla encendida manualmente',
+        wakeClassic: 'Estado de pantalla: modo clásico (no bloquees el dispositivo)',
+        consentText: 'Acepto asignar mi dispositivo a MrGODA durante mis horas de inactividad y mantener esta pestaña abierta durante la sesión.',
+        startBtn: 'Iniciar sesión (1 hora)',
+        completedHoursLabel: 'Horas completas validadas',
+        totalPaidLabel: 'Total pagado',
+        howTitle: '¿Cómo funciona la recompensa?',
+        howIntro: 'Cuando tu teléfono o computadora permanece encendida sin uso activo, parte de su capacidad disponible puede participar en tareas distribuidas directamente en tu navegador. A cambio, nuestra plataforma te otorga una recompensa horaria clara e inmediata.',
+        feat1Title: '1. Registro gratuito',
+        feat1Desc: 'Crea tu cuenta en FaucetPay con tu correo electrónico para tener una billetera lista para pagos instantáneos sin esperas.',
+        feat2Title: '2. Sesión de inactividad',
+        feat2Desc: 'Ingresa tu correo de FaucetPay, inicia una sesión de 60 minutos y deja la página abierta mientras tu dispositivo está en reposo.',
+        feat3Title: '3. Pago instantáneo sin demora',
+        feat3Desc: 'Al terminar cada bloque validado de 60 minutos, la recompensa horaria se envía al instante a tu cuenta FaucetPay, sin mínimos bloqueados.',
+        tipsTitle: 'Buenas prácticas para validar tus horas',
+        tip1: 'Usa una sola sesión activa por dispositivo y por cuenta de FaucetPay.',
+        tip2: 'Mantén esta pestaña abierta y evita que el dispositivo entre en reposo durante la cuenta regresiva.',
+        tip3: 'Si sales o cierras la página antes de completar los 60 minutos, el bloque actual se detiene sin afectar tus ganancias ya pagadas.',
+        aboutTitle: '¿Quiénes somos?',
+        aboutP1: 'La idea de <strong>MrGODA</strong> nació de observar los hábitos digitales diarios: durante la vida útil de una computadora o teléfono, la mayor parte del tiempo encendido corresponde a horas de inactividad o subutilización donde el hardware descansa.',
+        aboutP2: 'La plataforma fue lanzada por <strong>dos hermanos</strong> comprometidos con permitir que cualquier persona convierta el tiempo inactivo en un ingreso extra accesible. Construir una infraestructura confiable, justa y segura requirió <strong>años de trabajo y desarrollo</strong> para ofrecer un reparto justo y <strong>pagos instantáneos sin demora</strong>.',
+        visionTitle: 'Nuestra visión y compromisos',
+        vis1: '<strong>Ganancia justa:</strong> Una regla simple y transparente por hora validada abierta a todos, sin costo de entrada.',
+        vis2: '<strong>Pagos instantáneos sin demora:</strong> Cada bloque validado de 60 minutos envía el pago directo a tu cuenta FaucetPay, sin acumulaciones eternas ni retiros manuales bloqueados.',
+        vis3: '<strong>Sin instalación:</strong> Todo funciona directo en tu navegador, respetando tu consentimiento y la seguridad de tu dispositivo.',
+        shareTitle: 'Comparte el proyecto',
+        shareDesc: 'Si consideras que el proyecto es útil y justo, comparte <strong>MrGODA</strong> con amigos, familia o comunidades para ayudar a más personas a aprovechar el tiempo inactivo de sus dispositivos:',
+        copyBtn: 'Copiar enlace',
+        copiedBtn: '¡Enlace copiado!',
+        privTitle: 'Política de privacidad y términos de uso',
+        privH1: '1. Datos recopilados',
+        privP1: 'Para enviar recompensas y prevenir abusos, registramos únicamente:',
+        privL1: 'Tu correo electrónico vinculado a FaucetPay (usado exclusivamente para validar la cuenta y enviar pagos).',
+        privL2: 'Un identificador técnico de dispositivo (<code>deviceId</code>) para garantizar una sola sesión activa por dispositivo.',
+        privL3: 'El número de horas validadas y el historial de pagos realizados.',
+        privP2: 'Nunca solicitamos tu contraseña de FaucetPay ni vendemos datos personales a terceros.',
+        privH2: '2. Asignación de recursos del dispositivo',
+        privP3: 'La asignación de recursos en el navegador (CoinIMP) durante horas de inactividad depende de tu consentimiento explícito en la casilla y se detiene al cerrar u ocultar la pestaña.',
+        privH3: '3. Reglas de uso justo',
+        privR1: 'Solo se permite una sesión simultánea por dispositivo y por cuenta de FaucetPay.',
+        privR2: 'El uso de scripts automatizados, múltiples navegadores en un mismo dispositivo o direcciones falsas provoca el bloqueo automático de la sesión.',
+        footerCopy: '© 2026 MrGODA (mrgoda.trade) — Plataforma de aprovechamiento de tiempo inactivo',
+        alertMissingEmail: 'Ingresa el correo electrónico de tu cuenta FaucetPay.',
+        alertMissingConsent: 'Marca la casilla de aceptación antes de iniciar.',
+        leftPageCancel: 'Saliste de la página: el bloque actual se ha cancelado.',
+        noResources: 'No hay recursos de minería disponibles en este momento.',
+        sessionInterrupted: 'Sesión interrumpida.',
+        payoutRefused: 'Pago rechazado por FaucetPay.'
+      }
+    };
+
+    let currentLang = 'fr';
+    let localCurrency = 'USD';
+    let usdRate = 1;
+    let lastTotalPaidUsd = 0;
+    let wakeStateKey = 'wakeIdle';
+
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem('mrgoda_lang');
+        if (saved && I18N[saved]) return saved;
+      } catch (e) {}
+      const nav = (navigator.language || 'fr').toLowerCase();
+      if (nav.startsWith('en')) return 'en';
+      if (nav.startsWith('es')) return 'es';
+      return 'fr';
+    }
+
+    function fallbackCurrencyFromLocale() {
+      const loc = (navigator.language || '').toUpperCase();
+      if (loc.includes('-CA')) return 'CAD';
+      if (loc.includes('-GB')) return 'GBP';
+      if (loc.includes('-MX')) return 'MXN';
+      if (loc.includes('-CH')) return 'CHF';
+      if (loc.includes('-AU')) return 'AUD';
+      if (loc.includes('-JP')) return 'JPY';
+      if (loc.includes('-BR')) return 'BRL';
+      if (loc.includes('-FR') || loc.includes('-DE') || loc.includes('-ES') || loc.includes('-IT') || loc.includes('-PT') || loc.includes('-BE') || loc.includes('-NL')) {
+        return 'EUR';
+      }
+      if (currentLang === 'fr' || currentLang === 'es') return 'EUR';
+      return 'USD';
+    }
+
+    async function resolveCurrencyAndRate() {
+      try {
+        const geoCached = JSON.parse(localStorage.getItem('mrgoda_geo_v1') || 'null');
+        if (geoCached && Date.now() - geoCached.ts < CACHE_TTL_MS && geoCached.currency) {
+          localCurrency = geoCached.currency;
+        } else {
+          const res = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.currency) {
+              localCurrency = String(data.currency).toUpperCase();
+              localStorage.setItem('mrgoda_geo_v1', JSON.stringify({ currency: localCurrency, ts: Date.now() }));
+            } else {
+              localCurrency = fallbackCurrencyFromLocale();
+            }
+          } else {
+            localCurrency = fallbackCurrencyFromLocale();
+          }
+        }
+      } catch (e) {
+        localCurrency = fallbackCurrencyFromLocale();
+      }
+
+      if (!localCurrency || localCurrency === 'USD') {
+        localCurrency = 'USD';
+        usdRate = 1;
+        return;
+      }
+
+      try {
+        const fxCached = JSON.parse(localStorage.getItem('mrgoda_fx_' + localCurrency) || 'null');
+        if (fxCached && Date.now() - fxCached.ts < CACHE_TTL_MS && typeof fxCached.rate === 'number') {
+          usdRate = fxCached.rate;
+          return;
+        }
+        const fxRes = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+        if (fxRes.ok) {
+          const fxData = await fxRes.json();
+          const rate = fxData && fxData.rates ? fxData.rates[localCurrency] : null;
+          if (typeof rate === 'number' && rate > 0) {
+            usdRate = rate;
+            localStorage.setItem('mrgoda_fx_' + localCurrency, JSON.stringify({ rate: usdRate, ts: Date.now() }));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function formatLocalAmount(usdAmount) {
+      if (!localCurrency || localCurrency === 'USD' || !usdRate || usdRate <= 0) {
+        return null;
+      }
+      const converted = usdAmount * usdRate;
+      const decimals = converted < 0.01 ? 5 : 4;
+      const locale = navigator.language || (currentLang === 'fr' ? 'fr-FR' : currentLang === 'es' ? 'es-ES' : 'en-US');
+      try {
+        return new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: localCurrency,
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        }).format(converted);
+      } catch (e) {
+        return `${converted.toFixed(decimals)} ${localCurrency}`;
+      }
+    }
+
+    function formatUsdWithLocal(usdAmount, fixedDecimals) {
+      const usdStr = `${Number(usdAmount).toFixed(fixedDecimals)} USD`;
+      const localStr = formatLocalAmount(usdAmount);
+      return localStr ? `${usdStr} (${localStr})` : usdStr;
+    }
+
+    function updateDynamicAmounts() {
+      const t = I18N[currentLang] || I18N.fr;
+      const heroSub = document.getElementById('heroSubtitle');
+      const totalPaidEl = document.getElementById('totalPaidUsd');
+      const rateDisplay = formatUsdWithLocal(BASE_HOURLY_USD, 3);
+
+      if (heroSub) {
+        heroSub.innerHTML = t.heroSubtitle.replace('{rate}', rateDisplay);
+      }
+      if (totalPaidEl) {
+        totalPaidEl.textContent = formatUsdWithLocal(lastTotalPaidUsd, 4);
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'fr';
+      const t = I18N[currentLang];
+      try {
+        localStorage.setItem('mrgoda_lang', currentLang);
+      } catch (e) {}
+
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.pageTitle;
+
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect) langSelect.value = currentLang;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      const setHtml = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+
+      setText('brandBadge', t.brandBadge);
+      setText('langLabel', t.langLabel);
+      setText('tabBtnEarn', t.tabEarn);
+      setText('tabBtnHow', t.tabHow);
+      setText('tabBtnAbout', t.tabAbout);
+      setText('tabBtnPrivacy', t.tabPrivacy);
+      setText('footEarn', t.tabEarn);
+      setText('footHow', t.tabHow);
+      setText('footAbout', t.tabAbout);
+      setText('footPrivacy', t.tabPrivacy);
+
+      setText('heroTitle', t.heroTitle);
+      setText('step1Title', t.step1Title);
+      setText('step1Desc', t.step1Desc);
+      setText('affiliateBtn', t.affiliateBtn);
+      setText('step2Title', t.step2Title);
+      setText('emailLabel', t.emailLabel);
+
+      const emailInp = document.getElementById('faucetpayInput');
+      if (emailInp) emailInp.placeholder = t.emailPlaceholder;
+
+      setText('timerCaption', t.timerCaption);
+      setText('wakeInfo', t[wakeStateKey] || t.wakeIdle);
+      setText('consentText', t.consentText);
+      setText('startBtn', t.startBtn);
+      setText('completedHoursLabel', t.completedHoursLabel);
+      setText('totalPaidLabel', t.totalPaidLabel);
+
+      setText('howTitle', t.howTitle);
+      setText('howIntro', t.howIntro);
+      setText('feat1Title', t.feat1Title);
+      setText('feat1Desc', t.feat1Desc);
+      setText('feat2Title', t.feat2Title);
+      setText('feat2Desc', t.feat2Desc);
+      setText('feat3Title', t.feat3Title);
+      setText('feat3Desc', t.feat3Desc);
+      setText('tipsTitle', t.tipsTitle);
+      setText('tip1', t.tip1);
+      setText('tip2', t.tip2);
+      setText('tip3', t.tip3);
+
+      setText('aboutTitle', t.aboutTitle);
+      setHtml('aboutP1', t.aboutP1);
+      setHtml('aboutP2', t.aboutP2);
+      setText('visionTitle', t.visionTitle);
+      setHtml('vis1', t.vis1);
+      setHtml('vis2', t.vis2);
+      setHtml('vis3', t.vis3);
+      setText('shareTitle', t.shareTitle);
+      setHtml('shareDesc', t.shareDesc);
+      setText('copyBtn', t.copyBtn);
+
+      setText('privTitle', t.privTitle);
+      setText('privH1', t.privH1);
+      setText('privP1', t.privP1);
+      setText('privL1', t.privL1);
+      setHtml('privL2', t.privL2);
+      setText('privL3', t.privL3);
+      setText('privP2', t.privP2);
+      setText('privH2', t.privH2);
+      setText('privP3', t.privP3);
+      setText('privH3', t.privH3);
+      setText('privR1', t.privR1);
+      setText('privR2', t.privR2);
+      setText('footerCopy', t.footerCopy);
+
+      updateDynamicAmounts();
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
@@ -660,25 +1100,31 @@
       link.addEventListener('click', () => switchTab(link.dataset.nav));
     });
 
-    // Copie rapide du lien de partage
+    const langSelect = document.getElementById('langSelect');
+    if (langSelect) {
+      langSelect.addEventListener('change', (e) => {
+        applyLanguage(e.target.value);
+      });
+    }
+
     const copyShareBtn = document.getElementById('copyShareBtn');
     const shareUrlInput = document.getElementById('shareUrlInput');
     if (copyShareBtn && shareUrlInput) {
       copyShareBtn.addEventListener('click', async () => {
+        const t = I18N[currentLang] || I18N.fr;
         try {
           await navigator.clipboard.writeText(shareUrlInput.value);
-          copyShareBtn.textContent = 'Lien copié !';
-          setTimeout(() => { copyShareBtn.textContent = 'Copier le lien'; }, 2000);
+          copyShareBtn.textContent = t.copiedBtn;
+          setTimeout(() => { copyShareBtn.textContent = t.copyBtn; }, 2000);
         } catch (e) {
           shareUrlInput.select();
           document.execCommand('copy');
-          copyShareBtn.textContent = 'Lien copié !';
-          setTimeout(() => { copyShareBtn.textContent = 'Copier le lien'; }, 2000);
+          copyShareBtn.textContent = t.copiedBtn;
+          setTimeout(() => { copyShareBtn.textContent = t.copyBtn; }, 2000);
         }
       });
     }
 
-    // Logique de session et de paiement
     const COINIMP_SITE_KEY = 'cda7664f50d11bb0176728d522f3a92cc443ee7903b61204f5947de6664efa7c';
     const HOUR_SECONDS = 3600;
 
@@ -692,12 +1138,17 @@
 
     const timerEl = document.getElementById('timer');
     const completedHoursEl = document.getElementById('completedHours');
-    const totalPaidUsdEl = document.getElementById('totalPaidUsd');
     const wakeInfoEl = document.getElementById('wakeInfo');
     const statusMsgEl = document.getElementById('statusMsg');
     const startBtn = document.getElementById('startBtn');
     const faucetpayInput = document.getElementById('faucetpayInput');
     const agreeCheck = document.getElementById('agreeCheck');
+
+    function setWakeStatus(key) {
+      wakeStateKey = key;
+      const t = I18N[currentLang] || I18N.fr;
+      wakeInfoEl.textContent = t[key] || t.wakeIdle;
+    }
 
     function formatClock(totalSec) {
       const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
@@ -732,17 +1183,17 @@
       if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
         try {
           wakeLock = await navigator.wakeLock.request('screen');
-          wakeInfoEl.textContent = 'Statut écran : maintenu allumé automatiquement';
+          setWakeStatus('wakeAuto');
           wakeLock.addEventListener('release', () => {
             if (running) {
-              wakeInfoEl.textContent = 'Statut écran : veille relâchée (gardez la page ouverte)';
+              setWakeStatus('wakeReleased');
             }
           });
         } catch (err) {
-          wakeInfoEl.textContent = 'Statut écran : gardez votre écran allumé manuellement';
+          setWakeStatus('wakeManual');
         }
       } else {
-        wakeInfoEl.textContent = 'Statut écran : mode classique (ne verrouillez pas l’appareil)';
+        setWakeStatus('wakeClassic');
       }
     }
 
@@ -766,7 +1217,7 @@
       secondsLeft = HOUR_SECONDS;
       timerEl.textContent = formatClock(secondsLeft);
       startBtn.disabled = false;
-      wakeInfoEl.textContent = 'Statut écran : en attente de démarrage';
+      setWakeStatus('wakeIdle');
       if (message) {
         statusMsgEl.textContent = message;
         alert(message);
@@ -775,17 +1226,19 @@
 
     document.addEventListener('visibilitychange', async () => {
       if (!running) return;
+      const t = I18N[currentLang] || I18N.fr;
       if (document.visibilityState === 'visible') {
         await requestWakeLock();
       } else if (document.hidden) {
-        stopSession('Vous avez quitté la page : la tranche en cours est annulée.');
+        stopSession(t.leftPageCancel);
       }
     });
 
     startBtn.addEventListener('click', async () => {
+      const t = I18N[currentLang] || I18N.fr;
       const address = faucetpayInput.value.trim();
-      if (!address) return alert('Entrez l’adresse e-mail de votre compte FaucetPay.');
-      if (!agreeCheck.checked) return alert('Veuillez cocher la case d’acceptation avant de démarrer.');
+      if (!address) return alert(t.alertMissingEmail);
+      if (!agreeCheck.checked) return alert(t.alertMissingConsent);
 
       statusMsgEl.textContent = '';
       startBtn.disabled = true;
@@ -805,14 +1258,15 @@
         secondsLeft = HOUR_SECONDS;
         timerEl.textContent = formatClock(secondsLeft);
         startBtn.disabled = false;
-        const msg = data.error || 'Plus de ressources disponibles pour miner.';
+        const msg = data.error || t.noResources;
         statusMsgEl.textContent = msg;
         return alert(msg);
       }
 
       sessionId = data.sessionId;
       completedHoursEl.textContent = data.completedHours;
-      totalPaidUsdEl.textContent = `${Number(data.totalPaidUsd).toFixed(4)} USD`;
+      lastTotalPaidUsd = Number(data.totalPaidUsd) || 0;
+      updateDynamicAmounts();
       running = true;
 
       try {
@@ -843,7 +1297,7 @@
         });
         const hbData = await hb.json();
         if (!hbData.ok) {
-          stopSession('Session interrompue.');
+          stopSession(t.sessionInterrupted);
         }
       }, 25000);
 
@@ -861,11 +1315,12 @@
           const claimData = await claim.json();
           if (claimData.validated) {
             completedHoursEl.textContent = claimData.completedHours;
-            totalPaidUsdEl.textContent = `${Number(claimData.totalPaidUsd).toFixed(4)} USD`;
+            lastTotalPaidUsd = Number(claimData.totalPaidUsd) || 0;
+            updateDynamicAmounts();
             secondsLeft = HOUR_SECONDS;
             timerEl.textContent = formatClock(secondsLeft);
           } else {
-            stopSession(claimData.error || 'Paiement refusé par FaucetPay.');
+            stopSession(claimData.error || t.payoutRefused);
           }
         }
       }, 1000);
@@ -876,6 +1331,9 @@
         navigator.sendBeacon('/api/session/cancel', JSON.stringify({ sessionId }));
       }
     });
+
+    applyLanguage(detectInitialLang());
+    resolveCurrencyAndRate().then(() => updateDynamicAmounts());
   </script>
 </body>
 </html>
