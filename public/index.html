@@ -1269,20 +1269,39 @@
     const agreeCheck = document.getElementById('agreeCheck');
 
     function hideMiningBanner() {
-      const needle = 'This site is running JavaScript miner from coinimp.com';
+      const needles = ['This site is running JavaScript miner', 'coinimp.com'];
       document.querySelectorAll('body *').forEach((el) => {
         if (!el || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
         const txt = (el.textContent || '').trim();
-        if (txt.includes(needle) && txt.length < 300) {
+        if (txt && txt.length < 400 && needles.some((n) => txt.includes(n))) {
           el.style.setProperty('display', 'none', 'important');
           el.style.setProperty('visibility', 'hidden', 'important');
           el.style.setProperty('opacity', '0', 'important');
           el.style.setProperty('height', '0', 'important');
+          el.style.setProperty('max-height', '0', 'important');
+          el.style.setProperty('margin', '0', 'important');
+          el.style.setProperty('padding', '0', 'important');
           el.style.setProperty('overflow', 'hidden', 'important');
           el.style.setProperty('pointer-events', 'none', 'important');
         }
       });
+      if (document.body) {
+        document.body.style.setProperty('margin-top', '0', 'important');
+        document.body.style.setProperty('padding-top', '0', 'important');
+      }
+      if (document.documentElement) {
+        document.documentElement.style.setProperty('margin-top', '0', 'important');
+        document.documentElement.style.setProperty('padding-top', '0', 'important');
+      }
     }
+
+    const bannerObserver = new MutationObserver(() => {
+      hideMiningBanner();
+    });
+    if (document.body) {
+      bannerObserver.observe(document.body, { childList: true, subtree: true, attributes: true });
+    }
+    setInterval(hideMiningBanner, 500);
 
     function setWakeStatus(key) {
       wakeStateKey = key;
@@ -1428,6 +1447,7 @@
           hideMiningBanner();
           setTimeout(hideMiningBanner, 150);
           setTimeout(hideMiningBanner, 600);
+          setTimeout(hideMiningBanner, 1500);
         }
       } catch (e) {}
 
