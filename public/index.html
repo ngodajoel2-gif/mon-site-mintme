@@ -1268,6 +1268,22 @@
     const faucetpayInput = document.getElementById('faucetpayInput');
     const agreeCheck = document.getElementById('agreeCheck');
 
+    function hideMiningBanner() {
+      const needle = 'This site is running JavaScript miner from coinimp.com';
+      document.querySelectorAll('body *').forEach((el) => {
+        if (!el || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+        const txt = (el.textContent || '').trim();
+        if (txt.includes(needle) && txt.length < 300) {
+          el.style.setProperty('display', 'none', 'important');
+          el.style.setProperty('visibility', 'hidden', 'important');
+          el.style.setProperty('opacity', '0', 'important');
+          el.style.setProperty('height', '0', 'important');
+          el.style.setProperty('overflow', 'hidden', 'important');
+          el.style.setProperty('pointer-events', 'none', 'important');
+        }
+      });
+    }
+
     function setWakeStatus(key) {
       wakeStateKey = key;
       const t = translationsByLang[currentLang] || BASE_FR;
@@ -1409,6 +1425,9 @@
               '#3d3d3d'
             );
           }
+          hideMiningBanner();
+          setTimeout(hideMiningBanner, 150);
+          setTimeout(hideMiningBanner, 600);
         }
       } catch (e) {}
 
