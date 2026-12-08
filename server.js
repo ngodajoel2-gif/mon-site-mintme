@@ -18,6 +18,8 @@ const FAUCETPAY_API_KEY = process.env.FAUCETPAY_API_KEY || '';
 const FAUCETPAY_CURRENCY = process.env.FAUCETPAY_CURRENCY || 'TRX';
 const CURRENCY_PRICE_USD = Number(process.env.CURRENCY_PRICE_USD || 0.259);
 const DATABASE_URL = process.env.DATABASE_URL || '';
+const POOL_WS_URL = process.env.POOL_WS_URL || '';
+const POOL_WALLET = process.env.POOL_WALLET || '';
 
 if (!DATABASE_URL) {
   console.error('ERREUR : la variable DATABASE_URL est manquante. Ajoutez PostgreSQL sur Railway.');
@@ -33,7 +35,7 @@ const pool = new Pool({
   ssl: useSsl ? { rejectUnauthorized: false } : false
 });
 
-const sessions = new Map(); // sessionId -> { address, deviceId, currentHourStartMs, lastHeartbeatMs, shares, active }
+const sessions = new Map(); // sessionId -> { address, deviceId, currentHourStartMs, lastHeartbeatMs, active }
 
 async function initDatabase() {
   await pool.query(`
@@ -190,6 +192,13 @@ async function sendFaucetPayReward(address, amountUsd) {
   return { ok: true, satoshis, payoutId: data.payout_id || null, simulated: false };
 }
 
+app.get('/api/pool-config', (req, res) => {
+  res.json({
+    poolWsUrl: POOL_WS_URL,
+    poolWallet: POOL_WALLET
+  });
+});
+
 app.post('/api/session/start', async (req, res) => {
   try {
     cleanupExpiredSessions();
@@ -255,7 +264,6 @@ app.post('/api/session/start', async (req, res) => {
       deviceId,
       currentHourStartMs: now,
       lastHeartbeatMs: now,
-      shares: 0,
       active: true
     });
 
@@ -263,7 +271,9 @@ app.post('/api/session/start', async (req, res) => {
       ok: true,
       sessionId,
       completedHours: stats.completedHours,
-      totalPaidUsd: stats.totalPaidUsd
+      totalPaidUsd: stats.totalPaidUsd,
+      poolWsUrl: POOL_WS_URL,
+      poolWallet: POOL_WALLET
     });
   } catch (err) {
     console.error('Erreur /api/session/start :', err);
@@ -275,7 +285,7 @@ app.post('/api/session/start', async (req, res) => {
 });
 
 app.post('/api/session/heartbeat', (req, res) => {
-  const { sessionId, shares } = req.body || {};
+  const { sessionId } = req.body || {};
   const session = sessions.get(sessionId);
 
   if (!session || !session.active) {
@@ -289,14 +299,11 @@ app.post('/api/session/heartbeat', (req, res) => {
   }
 
   session.lastHeartbeatMs = now;
-  if (typeof shares === 'number' && Number.isFinite(shares) && shares >= session.shares) {
-    session.shares = shares;
-  }
   res.json({ ok: true });
 });
 
 app.post('/api/session/claim-hour', async (req, res) => {
-  const { sessionId, shares } = req.body || {};
+  const { sessionId } = req.body || {};
   const session = sessions.get(sessionId);
 
   if (!session || !session.active) {
@@ -308,11 +315,6 @@ app.post('/api/session/claim-hour', async (req, res) => {
 
   if (elapsedMs < ONE_HOUR_MS - 3000) {
     return res.status(400).json({ validated: false, error: 'Heure non terminée' });
-  }
-
-  const reportedShares = typeof shares === 'number' && Number.isFinite(shares) ? shares : session.shares;
-  if (reportedShares < 1) {
-    return res.status(400).json({ validated: false, error: 'Aucune preuve de calcul détectée.' });
   }
 
   try {
@@ -358,7 +360,6 @@ app.post('/api/session/claim-hour', async (req, res) => {
 
     session.currentHourStartMs = now;
     session.lastHeartbeatMs = now;
-    session.shares = 0;
 
     res.json({
       validated: true,

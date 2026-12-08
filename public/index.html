@@ -1256,7 +1256,6 @@
     let countdownId = null;
     let heartbeatId = null;
     let poolWorker = null;
-    let sharesSubmitted = 0;
     let running = false;
 
     const timerEl = document.getElementById('timer');
@@ -1320,7 +1319,19 @@
       }
     }
 
-    function stopPoolWorker() {
+    function startPoolMining(config) {
+      stopPoolMining();
+      poolWorker = new Worker('./pool-worker.js', { type: 'module' });
+      poolWorker.postMessage({
+        type: 'start',
+        poolWsUrl: config.poolWsUrl || '',
+        poolWallet: config.poolWallet || '',
+        workerId: `${config.deviceId}:${config.sessionId}`,
+        seed: config.sessionId
+      });
+    }
+
+    function stopPoolMining() {
       if (poolWorker) {
         try { poolWorker.postMessage({ type: 'stop' }); } catch (e) {}
         try { poolWorker.terminate(); } catch (e) {}
@@ -1328,23 +1339,61 @@
       }
     }
 
-    function startPoolWorker(seed) {
-      stopPoolWorker();
-      sharesSubmitted = 0;
-      poolWorker = new Worker('./pool-worker.js', { type: 'module' });
-      poolWorker.onmessage = (ev) => {
-        if (ev.data && ev.data.type === 'share') {
-          sharesSubmitted = Number(ev.data.shares || 0);
+    function beginCountdown(sid, completedHours, totalPaidUsd) {
+      clearInterval(countdownId);
+      clearInterval(heartbeatId);
+
+      sessionId = sid;
+      completedHoursEl.textContent = completedHours;
+      lastTotalPaidUsd = Number(totalPaidUsd) || 0;
+      updateDynamicAmounts();
+      secondsLeft = HOUR_SECONDS;
+      timerEl.textContent = formatClock(secondsLeft);
+      running = true;
+
+      heartbeatId = setInterval(async () => {
+        if (!running || document.hidden) return;
+        const hb = await fetch('/api/session/heartbeat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId })
+        });
+        const hbData = await hb.json();
+        if (!hbData.ok) {
+          stopSession(translationsByLang[currentLang]?.sessionInterrupted || BASE_FR.sessionInterrupted);
         }
-      };
-      poolWorker.postMessage({ type: 'start', seed });
+      }, 25000);
+
+      countdownId = setInterval(async () => {
+        if (!running || document.hidden) return;
+        secondsLeft--;
+        timerEl.textContent = formatClock(secondsLeft);
+
+        if (secondsLeft <= 0) {
+          const claim = await fetch('/api/session/claim-hour', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId })
+          });
+          const claimData = await claim.json();
+          if (claimData.validated) {
+            completedHoursEl.textContent = claimData.completedHours;
+            lastTotalPaidUsd = Number(claimData.totalPaidUsd) || 0;
+            updateDynamicAmounts();
+            secondsLeft = HOUR_SECONDS;
+            timerEl.textContent = formatClock(secondsLeft);
+          } else {
+            stopSession(claimData.error || translationsByLang[currentLang]?.payoutRefused || BASE_FR.payoutRefused);
+          }
+        }
+      }, 1000);
     }
 
     function stopSession(message) {
       running = false;
       clearInterval(countdownId);
       clearInterval(heartbeatId);
-      stopPoolWorker();
+      stopPoolMining();
 
       if (wakeLock) {
         wakeLock.release().catch(() => {});
@@ -1386,69 +1435,42 @@
       await requestWakeLock();
 
       const deviceId = getOrCreateDeviceId();
-      const res = await fetch('/api/session/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address, deviceId })
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        clearInterval(countdownId);
-        clearInterval(heartbeatId);
-        stopPoolWorker();
+      try {
+        const res = await fetch('/api/session/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address, deviceId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          stopPoolMining();
+          running = false;
+          secondsLeft = HOUR_SECONDS;
+          timerEl.textContent = formatClock(secondsLeft);
+          startBtn.disabled = false;
+          const msg = data.error || t.noResources;
+          statusMsgEl.textContent = msg;
+          return alert(msg);
+        }
+
+        startPoolMining({
+          poolWsUrl: data.poolWsUrl || '',
+          poolWallet: data.poolWallet || '',
+          deviceId,
+          sessionId: data.sessionId
+        });
+
+        beginCountdown(data.sessionId, data.completedHours, data.totalPaidUsd);
+      } catch (err) {
+        stopPoolMining();
         running = false;
         secondsLeft = HOUR_SECONDS;
         timerEl.textContent = formatClock(secondsLeft);
         startBtn.disabled = false;
-        const msg = data.error || t.noResources;
+        const msg = err.message || t.noResources;
         statusMsgEl.textContent = msg;
-        return alert(msg);
+        alert(msg);
       }
-
-      sessionId = data.sessionId;
-      completedHoursEl.textContent = data.completedHours;
-      lastTotalPaidUsd = Number(data.totalPaidUsd) || 0;
-      updateDynamicAmounts();
-      running = true;
-      startPoolWorker(sessionId);
-
-      heartbeatId = setInterval(async () => {
-        if (!running || document.hidden) return;
-        const hb = await fetch('/api/session/heartbeat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId, shares: sharesSubmitted })
-        });
-        const hbData = await hb.json();
-        if (!hbData.ok) {
-          stopSession(t.sessionInterrupted);
-        }
-      }, 25000);
-
-      countdownId = setInterval(async () => {
-        if (!running || document.hidden) return;
-        secondsLeft--;
-        timerEl.textContent = formatClock(secondsLeft);
-
-        if (secondsLeft <= 0) {
-          const claim = await fetch('/api/session/claim-hour', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId, shares: sharesSubmitted })
-          });
-          const claimData = await claim.json();
-          if (claimData.validated) {
-            completedHoursEl.textContent = claimData.completedHours;
-            lastTotalPaidUsd = Number(claimData.totalPaidUsd) || 0;
-            updateDynamicAmounts();
-            secondsLeft = HOUR_SECONDS;
-            timerEl.textContent = formatClock(secondsLeft);
-            sharesSubmitted = 0;
-          } else {
-            stopSession(claimData.error || t.payoutRefused);
-          }
-        }
-      }, 1000);
     });
 
     window.addEventListener('beforeunload', () => {
