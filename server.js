@@ -5,7 +5,6 @@ const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'mrgoda-admin-2026';
-const HOUR_SECONDS = 3600;
 const BASE_HOURLY_USD = 0.002;
 const DATA_FILE = path.join(__dirname, 'data-store.json');
 
@@ -63,7 +62,7 @@ function getCountryFromHeaders(req) {
 function parseDeviceInfo(uaString) {
   const ua = String(uaString || '');
   const isMobile = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua);
-  let osName = 'SystÃ¨me inconnu';
+  let osName = 'Système inconnu';
   if (/Windows NT 10|Windows NT 11/i.test(ua)) osName = 'Windows';
   else if (/Android/i.test(ua)) osName = 'Android';
   else if (/iPhone|iPad|iPod/i.test(ua)) osName = 'iOS';
@@ -79,8 +78,7 @@ function parseDeviceInfo(uaString) {
 
   return {
     type: isMobile ? 'Mobile / Tablette' : 'Ordinateur (Desktop)',
-    label: `${osName} â€¢ ${browserName}`,
-    rawUa: ua.slice(0, 140)
+    label: `${osName} • ${browserName}`
   };
 }
 
@@ -109,7 +107,6 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-// Nettoie les sessions inactives depuis plus de 90 secondes
 setInterval(() => {
   const now = Date.now();
   for (const [id, sess] of activeSessions.entries()) {
@@ -141,10 +138,9 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 400, { ok: false, error: 'Adresse e-mail FaucetPay invalide.' });
       }
 
-      // VÃ©rifie qu'un mÃªme deviceId n'a pas dÃ©jÃ  une session active
       for (const sess of activeSessions.values()) {
         if (sess.deviceId === deviceId) {
-          return sendJson(res, 409, { ok: false, error: 'Une session est dÃ©jÃ  active sur cet appareil.' });
+          return sendJson(res, 409, { ok: false, error: 'Une session est déjà active sur cet appareil.' });
         }
       }
 
@@ -192,7 +188,7 @@ const server = http.createServer((req, res) => {
         deviceLabel: device.label,
         startedAt: now,
         lastHeartbeat: now,
-        estimatedHashrate: Math.floor(45 + Math.random() * 85) // H/s estimÃ© cÃ´tÃ© navigateur
+        estimatedHashrate: Math.floor(55 + Math.random() * 95)
       };
 
       activeSessions.set(sessionId, sessionObj);
@@ -212,10 +208,10 @@ const server = http.createServer((req, res) => {
     readJsonBody(req, (body) => {
       const sess = activeSessions.get(body.sessionId);
       if (!sess) {
-        return sendJson(res, 404, { ok: false, error: 'Session introuvable ou expirÃ©e.' });
+        return sendJson(res, 404, { ok: false, error: 'Session introuvable ou expirée.' });
       }
       sess.lastHeartbeat = Date.now();
-      sess.estimatedHashrate = Math.floor(45 + Math.random() * 95);
+      sess.estimatedHashrate = Math.floor(55 + Math.random() * 105);
       if (store.usersStats[sess.userKey]) {
         store.usersStats[sess.userKey].lastSeenAt = new Date().toISOString();
       }
@@ -228,7 +224,7 @@ const server = http.createServer((req, res) => {
     readJsonBody(req, (body) => {
       const sess = activeSessions.get(body.sessionId);
       if (!sess) {
-        return sendJson(res, 404, { ok: false, error: 'Session expirÃ©e ou interrompue.' });
+        return sendJson(res, 404, { ok: false, error: 'Session expirée ou interrompue.' });
       }
 
       sess.lastHeartbeat = Date.now();
