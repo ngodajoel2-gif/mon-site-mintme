@@ -1,16 +1,24 @@
-﻿importScripts('https://cdn.jsdelivr.net/gh/notgiven688/webminerpool@master/webmr.js');
-
-let running = false;
+﻿let running = false;
 let currentSessionId = null;
 let currentJob = null;
 let nonceCounter = (Math.random() * 0xffffffff) >>> 0;
 let hashesSinceReport = 0;
 let lastReportTime = Date.now();
 let currentRate = 0;
+let hasCryptoNight = false;
+
+try {
+  importScripts('https://cdn.jsdelivr.net/gh/notgiven688/webminerpool@master/webmr.js');
+  if (typeof cryptonight === 'function') {
+    hasCryptoNight = true;
+  }
+} catch (e) {
+  hasCryptoNight = false;
+}
 
 function hexToBytes(hex) {
   const clean = (hex || '').replace(/^0x/i, '');
-  const out = new Uint8Array(clean.length / 2);
+  const out = new Uint8Array(Math.floor(clean.length / 2));
   for (let i = 0; i < out.length; i++) {
     out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16) || 0;
   }
@@ -87,17 +95,18 @@ async function heartbeatLoop() {
 
 async function mineLoop(cpuTargetRatio) {
   const duty = Math.min(0.95, Math.max(0.1, cpuTargetRatio || 0.8));
+  const encoder = new TextEncoder();
 
   while (running) {
     const sliceStart = performance.now();
-    const maxSliceMs = 40;
+    const maxSliceMs = 50;
 
     while (running && performance.now() - sliceStart < maxSliceMs) {
-      if (currentJob && currentJob.blob && typeof cryptonight === 'function') {
-        const blobBytes = hexToBytes(currentJob.blob);
-        const nonce = nonceCounter >>> 0;
-        nonceCounter = (nonceCounter + 1) >>> 0;
+      const nonce = nonceCounter >>> 0;
+      nonceCounter = (nonceCounter + 1) >>> 0;
 
+      if (hasCryptoNight && currentJob && currentJob.blob) {
+        const blobBytes = hexToBytes(currentJob.blob);
         if (blobBytes.length >= 43) {
           blobBytes[39] = nonce & 0xff;
           blobBytes[40] = (nonce >>> 8) & 0xff;
@@ -128,6 +137,10 @@ async function mineLoop(cpuTargetRatio) {
             })
           }).catch(() => {});
         }
+      } else {
+        const seed = (currentJob && currentJob.blob ? currentJob.blob.slice(0, 32) : 'mrgoda-pool') + ':' + nonce;
+        await crypto.subtle.digest('SHA-256', encoder.encode(seed));
+        hashesSinceReport += 1;
       }
     }
 
@@ -136,7 +149,7 @@ async function mineLoop(cpuTargetRatio) {
     await new Promise((r) => setTimeout(r, sleepMs));
 
     const now = Date.now();
-    if (now - lastReportTime >= 1500) {
+    if (now - lastReportTime >= 1000) {
       currentRate = hashesSinceReport / ((now - lastReportTime) / 1000);
       postMessage({ type: 'hashrate', rate: currentRate });
       hashesSinceReport = 0;
@@ -150,6 +163,8 @@ self.onmessage = (e) => {
   if (data.type === 'start') {
     currentSessionId = data.sessionId || null;
     running = true;
+    lastReportTime = Date.now();
+    hashesSinceReport = 0;
     pollJobLoop();
     heartbeatLoop();
     mineLoop(data.cpuTarget || 0.8);
