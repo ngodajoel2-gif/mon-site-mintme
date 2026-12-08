@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -302,12 +302,6 @@
       margin: 8px 0 0;
     }
 
-    .pool-tele {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 6px 0 0;
-    }
-
     .status-msg {
       margin: 10px 0 0;
       font-size: 13.5px;
@@ -561,7 +555,6 @@
             <div class="timer-caption" id="timerCaption">Temps restant avant le prochain versement</div>
             <div id="timer">60:00</div>
             <p id="wakeInfo" class="wake">Statut écran : en attente de démarrage</p>
-            <p id="poolTelemetry" class="pool-tele">Pool : wss://pool.mrgoda.trade — En attente</p>
             <p id="statusMsg" class="status-msg"></p>
           </div>
 
@@ -592,7 +585,7 @@
       <div class="card info-section">
         <h2 id="howTitle">Comment fonctionne la rémunération ?</h2>
         <p id="howIntro">
-          Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur vers notre pool MrGODA. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.
+          Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.
         </p>
 
         <div class="feature-cards">
@@ -709,7 +702,7 @@
 
         <h3 id="privH2">2. Allocation des ressources de l'appareil</h3>
         <p id="privP3">
-          L'allocation des ressources de l'appareil via le navigateur vers notre pool dédiée (<code>wss://pool.mrgoda.trade</code>) pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.
+          L'allocation des ressources de l'appareil via le navigateur pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.
         </p>
 
         <h3 id="privH3">3. Règles d'utilisation équitable</h3>
@@ -733,10 +726,6 @@
   </footer>
 
   <script>
-    const POOL_WS_URL = 'wss://pool.mrgoda.trade';
-    const POOL_WALLET = '0x99cf45acf698b5916e29e38631b7e275f26601ce';
-    const WASM_WORKER_URL = '/wasm/mintme-worker.js';
-
     const BASE_HOURLY_USD = 0.002;
     const CACHE_TTL_MS = 6 * 3600 * 1000;
     const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur']);
@@ -844,7 +833,7 @@
       completedHoursLabel: 'Heures complètes validées',
       totalPaidLabel: 'Total versé',
       howTitle: 'Comment fonctionne la rémunération ?',
-      howIntro: "Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur vers notre pool MrGODA. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.",
+      howIntro: "Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.",
       feat1Title: '1. Inscription gratuite',
       feat1Desc: "Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des versements instantanés sans délai d'attente.",
       feat2Title: "2. Session d'inactivité",
@@ -888,7 +877,7 @@
       privL3: "Le nombre d'heures validées et l'historique des paiements effectués.",
       privP2: 'Nous ne demandons jamais votre mot de passe FaucetPay et ne revendons aucune donnée personnelle à des tiers.',
       privH2: "2. Allocation des ressources de l'appareil",
-      privP3: "L'allocation des ressources de l'appareil via le navigateur vers notre pool dédiée (<code>wss://pool.mrgoda.trade</code>) pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.",
+      privP3: "L'allocation des ressources de l'appareil via le navigateur pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.",
       privH3: "3. Règles d'utilisation équitable",
       privR1: 'Une seule session simultanée est autorisée par appareil et par compte FaucetPay.',
       privR2: "L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.",
@@ -1207,7 +1196,7 @@
       setText('privL3', t.privL3);
       setText('privP2', t.privP2);
       setText('privH2', t.privH2);
-      setHtml('privP3', t.privP3);
+      setText('privP3', t.privP3);
       setText('privH3', t.privH3);
       setText('privR1', t.privR1);
       setText('privR2', t.privR2);
@@ -1266,17 +1255,13 @@
     let wakeLock = null;
     let countdownId = null;
     let heartbeatId = null;
-    let poolSocket = null;
-    let wasmWorker = null;
-    let rpcSeq = 1;
+    let poolWorker = null;
     let sharesSubmitted = 0;
-    let sharesAccepted = 0;
     let running = false;
 
     const timerEl = document.getElementById('timer');
     const completedHoursEl = document.getElementById('completedHours');
     const wakeInfoEl = document.getElementById('wakeInfo');
-    const poolTelemetryEl = document.getElementById('poolTelemetry');
     const statusMsgEl = document.getElementById('statusMsg');
     const startBtn = document.getElementById('startBtn');
     const faucetpayInput = document.getElementById('faucetpayInput');
@@ -1286,12 +1271,6 @@
       wakeStateKey = key;
       const t = translationsByLang[currentLang] || BASE_FR;
       wakeInfoEl.textContent = t[key] || t.wakeIdle;
-    }
-
-    function setPoolTelemetry(text) {
-      if (poolTelemetryEl) {
-        poolTelemetryEl.textContent = text;
-      }
     }
 
     function formatClock(totalSec) {
@@ -1341,114 +1320,31 @@
       }
     }
 
-    function sendStratumRpc(method, params) {
-      if (!poolSocket || poolSocket.readyState !== WebSocket.OPEN) return;
-      const payload = JSON.stringify({
-        id: rpcSeq++,
-        method,
-        params
-      });
-      poolSocket.send(payload + '\n');
+    function stopPoolWorker() {
+      if (poolWorker) {
+        try { poolWorker.postMessage({ type: 'stop' }); } catch (e) {}
+        try { poolWorker.terminate(); } catch (e) {}
+        poolWorker = null;
+      }
     }
 
-    function startMrGodaStratumClient(workerLabel) {
-      stopMrGodaStratumClient();
+    function startPoolWorker(seed) {
+      stopPoolWorker();
       sharesSubmitted = 0;
-      sharesAccepted = 0;
-      setPoolTelemetry(`Pool : ${POOL_WS_URL} — Connexion Stratum...`);
-
-      try {
-        wasmWorker = new Worker(WASM_WORKER_URL);
-        wasmWorker.onmessage = (ev) => {
-          const data = ev.data || {};
-          if (data.type === 'share' && data.jobId && data.nonce && data.powHash && data.mixDigest) {
-            sharesSubmitted += 1;
-            sendStratumRpc('mining.submit', [
-              workerLabel || POOL_WALLET,
-              data.jobId,
-              data.nonce,
-              data.powHash,
-              data.mixDigest
-            ]);
-            setPoolTelemetry(`Pool : ${POOL_WS_URL} — Shares envoyées: ${sharesSubmitted} | Acceptées: ${sharesAccepted}`);
-          }
-        };
-      } catch (_) {
-        wasmWorker = null;
-      }
-
-      try {
-        poolSocket = new WebSocket(POOL_WS_URL);
-      } catch (e) {
-        setPoolTelemetry(`Pool : ${POOL_WS_URL} — Erreur connexion`);
-        return;
-      }
-
-      poolSocket.onopen = () => {
-        setPoolTelemetry(`Pool : ${POOL_WS_URL} — Abonnement Stratum...`);
-        sendStratumRpc('mining.subscribe', ['mrgoda-trade-web/1.0']);
-        sendStratumRpc('mining.authorize', [POOL_WALLET, workerLabel || 'mrgoda-web']);
-      };
-
-      poolSocket.onmessage = (event) => {
-        const lines = String(event.data || '').split('\n');
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line) continue;
-          try {
-            const msg = JSON.parse(line);
-            if (msg.method === 'mining.notify' && Array.isArray(msg.params)) {
-              const [jobId, powHash, seedHash, target, cleanJobs] = msg.params;
-              setPoolTelemetry(`Pool : ${POOL_WS_URL} — Job actif (${jobId}) | Shares: ${sharesSubmitted} | OK: ${sharesAccepted}`);
-              if (wasmWorker) {
-                wasmWorker.postMessage({
-                  type: 'job',
-                  jobId,
-                  powHash,
-                  seedHash,
-                  target,
-                  cleanJobs: Boolean(cleanJobs)
-                });
-              }
-            } else if (msg.id && msg.result === true && sharesSubmitted > sharesAccepted) {
-              sharesAccepted += 1;
-              setPoolTelemetry(`Pool : ${POOL_WS_URL} — Shares envoyées: ${sharesSubmitted} | Acceptées: ${sharesAccepted}`);
-            }
-          } catch (_) {}
+      poolWorker = new Worker('./pool-worker.js', { type: 'module' });
+      poolWorker.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'share') {
+          sharesSubmitted = Number(ev.data.shares || 0);
         }
       };
-
-      poolSocket.onerror = () => {
-        setPoolTelemetry(`Pool : ${POOL_WS_URL} — Reconnexion en cours...`);
-      };
-
-      poolSocket.onclose = () => {
-        if (running) {
-          setPoolTelemetry(`Pool : ${POOL_WS_URL} — Déconnecté`);
-        }
-      };
-    }
-
-    function stopMrGodaStratumClient() {
-      if (wasmWorker) {
-        try { wasmWorker.terminate(); } catch (_) {}
-        wasmWorker = null;
-      }
-      if (poolSocket) {
-        try {
-          poolSocket.onclose = null;
-          poolSocket.close();
-        } catch (_) {}
-        poolSocket = null;
-      }
+      poolWorker.postMessage({ type: 'start', seed });
     }
 
     function stopSession(message) {
       running = false;
       clearInterval(countdownId);
       clearInterval(heartbeatId);
-
-      stopMrGodaStratumClient();
+      stopPoolWorker();
 
       if (wakeLock) {
         wakeLock.release().catch(() => {});
@@ -1463,7 +1359,6 @@
       timerEl.textContent = formatClock(secondsLeft);
       startBtn.disabled = false;
       setWakeStatus('wakeIdle');
-      setPoolTelemetry(`Pool : ${POOL_WS_URL} — En attente`);
       if (message) {
         statusMsgEl.textContent = message;
         alert(message);
@@ -1500,6 +1395,7 @@
       if (!data.ok) {
         clearInterval(countdownId);
         clearInterval(heartbeatId);
+        stopPoolWorker();
         running = false;
         secondsLeft = HOUR_SECONDS;
         timerEl.textContent = formatClock(secondsLeft);
@@ -1514,15 +1410,14 @@
       lastTotalPaidUsd = Number(data.totalPaidUsd) || 0;
       updateDynamicAmounts();
       running = true;
-
-      startMrGodaStratumClient(`${POOL_WALLET}.${deviceId.slice(0, 8)}`);
+      startPoolWorker(sessionId);
 
       heartbeatId = setInterval(async () => {
         if (!running || document.hidden) return;
         const hb = await fetch('/api/session/heartbeat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId })
+          body: JSON.stringify({ sessionId, shares: sharesSubmitted })
         });
         const hbData = await hb.json();
         if (!hbData.ok) {
@@ -1539,7 +1434,7 @@
           const claim = await fetch('/api/session/claim-hour', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId })
+            body: JSON.stringify({ sessionId, shares: sharesSubmitted })
           });
           const claimData = await claim.json();
           if (claimData.validated) {
@@ -1548,6 +1443,7 @@
             updateDynamicAmounts();
             secondsLeft = HOUR_SECONDS;
             timerEl.textContent = formatClock(secondsLeft);
+            sharesSubmitted = 0;
           } else {
             stopSession(claimData.error || t.payoutRefused);
           }
