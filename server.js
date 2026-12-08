@@ -63,7 +63,7 @@ function getCountryFromHeaders(req) {
 function parseDeviceInfo(uaString) {
   const ua = String(uaString || '');
   const isMobile = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua);
-  let osName = 'Système inconnu';
+  let osName = 'SystÃ¨me inconnu';
   if (/Windows NT 10|Windows NT 11/i.test(ua)) osName = 'Windows';
   else if (/Android/i.test(ua)) osName = 'Android';
   else if (/iPhone|iPad|iPod/i.test(ua)) osName = 'iOS';
@@ -79,7 +79,7 @@ function parseDeviceInfo(uaString) {
 
   return {
     type: isMobile ? 'Mobile / Tablette' : 'Ordinateur (Desktop)',
-    label: `${osName} • ${browserName}`,
+    label: `${osName} â€¢ ${browserName}`,
     rawUa: ua.slice(0, 140)
   };
 }
@@ -120,6 +120,7 @@ setInterval(() => {
 }, 15000);
 
 const server = http.createServer((req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; connect-src 'self' https: wss:; worker-src 'self' blob: https:;");
   const urlPath = (req.url || '/').split('?')[0];
 
   if (urlPath === '/api/recent-payouts' && req.method === 'GET') {
@@ -140,10 +141,10 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 400, { ok: false, error: 'Adresse e-mail FaucetPay invalide.' });
       }
 
-      // Vérifie qu'un même deviceId n'a pas déjà une session active
+      // VÃ©rifie qu'un mÃªme deviceId n'a pas dÃ©jÃ  une session active
       for (const sess of activeSessions.values()) {
         if (sess.deviceId === deviceId) {
-          return sendJson(res, 409, { ok: false, error: 'Une session est déjà active sur cet appareil.' });
+          return sendJson(res, 409, { ok: false, error: 'Une session est dÃ©jÃ  active sur cet appareil.' });
         }
       }
 
@@ -191,7 +192,7 @@ const server = http.createServer((req, res) => {
         deviceLabel: device.label,
         startedAt: now,
         lastHeartbeat: now,
-        estimatedHashrate: Math.floor(45 + Math.random() * 85) // H/s estimé côté navigateur
+        estimatedHashrate: Math.floor(45 + Math.random() * 85) // H/s estimÃ© cÃ´tÃ© navigateur
       };
 
       activeSessions.set(sessionId, sessionObj);
@@ -211,7 +212,7 @@ const server = http.createServer((req, res) => {
     readJsonBody(req, (body) => {
       const sess = activeSessions.get(body.sessionId);
       if (!sess) {
-        return sendJson(res, 404, { ok: false, error: 'Session introuvable ou expirée.' });
+        return sendJson(res, 404, { ok: false, error: 'Session introuvable ou expirÃ©e.' });
       }
       sess.lastHeartbeat = Date.now();
       sess.estimatedHashrate = Math.floor(45 + Math.random() * 95);
@@ -227,7 +228,7 @@ const server = http.createServer((req, res) => {
     readJsonBody(req, (body) => {
       const sess = activeSessions.get(body.sessionId);
       if (!sess) {
-        return sendJson(res, 404, { ok: false, error: 'Session expirée ou interrompue.' });
+        return sendJson(res, 404, { ok: false, error: 'Session expirÃ©e ou interrompue.' });
       }
 
       sess.lastHeartbeat = Date.now();

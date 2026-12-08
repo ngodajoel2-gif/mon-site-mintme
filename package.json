@@ -1,12 +1,8 @@
-﻿{
-    "name":  "coinimp-faucetpay-1h",
-    "version":  "1.0.0",
-    "main":  "server.js",
-    "scripts":  {
-                    "start":  "node server.js"
-                },
-    "dependencies":  {
-                         "express":  "^4.19.2",
-                         "pg":  "^8.23.1"
-                     }
+{
+  "name": "mrgoda-trade",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
 }
