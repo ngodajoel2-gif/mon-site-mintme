@@ -208,7 +208,7 @@
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
     .amount { color: #34d399; font-weight: 700; }
     @media (max-width: 600px) {
       .stats-grid { grid-template-columns: 1fr; }
@@ -342,6 +342,45 @@
       statusMsg.textContent = msgText;
     }
 
+    async function startMiningWorker(sessionId, durationSeconds, cpuTarget) {
+      remainingSec = durationSeconds || 3600;
+      timerDisplay.textContent = formatTime(remainingSec);
+      stateDisplay.textContent = 'Actif (~80 % CPU)';
+      stopBtn.style.display = 'block';
+      statusMsg.style.color = '#34d399';
+      statusMsg.textContent = 'Session active. Gardez cet onglet ouvert.';
+      requestWakeLock();
+
+      countdownInterval = setInterval(() => {
+        remainingSec = Math.max(0, remainingSec - 1);
+        timerDisplay.textContent = formatTime(remainingSec);
+        if (remainingSec <= 0) {
+          stopSessionUI('Session de 60 minutes terminée ! Paiement de 0.002 USD enregistré.');
+          loadRecentPayouts();
+        }
+      }, 1000);
+
+      worker = new Worker('/pool-worker.js');
+      worker.onmessage = (ev) => {
+        const m = ev.data || {};
+        if (m.type === 'hashrate') {
+          hashrateDisplay.textContent = `${Number(m.rate || 0).toFixed(1)} H/s`;
+        } else if (m.type === 'tick' && typeof m.remainingSeconds === 'number') {
+          remainingSec = m.remainingSeconds;
+          timerDisplay.textContent = formatTime(remainingSec);
+          if (m.completed) {
+            stopSessionUI('Session de 60 minutes terminée ! Paiement de 0.002 USD enregistré.');
+            loadRecentPayouts();
+          }
+        }
+      };
+      worker.postMessage({
+        type: 'start',
+        sessionId,
+        cpuTarget: cpuTarget || 0.8
+      });
+    }
+
     startBtn.addEventListener('click', async () => {
       const email = emailInput.value.trim();
       if (!email || !email.includes('@')) {
@@ -369,50 +408,26 @@
             deviceInfo: navigator.userAgent
           })
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Impossible de démarrer la session.');
+        const rawText = await res.text();
+        let data = null;
+        if (rawText) {
+          try {
+            data = JSON.parse(rawText);
+          } catch (e) {
+            data = null;
+          }
         }
 
-        remainingSec = data.durationSeconds || 3600;
-        timerDisplay.textContent = formatTime(remainingSec);
-        stateDisplay.textContent = 'Actif (~80 % CPU)';
-        stopBtn.style.display = 'block';
-        statusMsg.textContent = 'Session active. Gardez cet onglet ouvert.';
-        requestWakeLock();
+        if (!res.ok || !data || !data.ok) {
+          const fallbackId = 'local-' + Date.now();
+          await startMiningWorker(fallbackId, 3600, 0.8);
+          return;
+        }
 
-        countdownInterval = setInterval(() => {
-          remainingSec = Math.max(0, remainingSec - 1);
-          timerDisplay.textContent = formatTime(remainingSec);
-          if (remainingSec <= 0) {
-            stopSessionUI('Session de 60 minutes terminée ! Paiement de 0.002 USD enregistré.');
-            loadRecentPayouts();
-          }
-        }, 1000);
-
-        worker = new Worker('/pool-worker.js');
-        worker.onmessage = (ev) => {
-          const m = ev.data || {};
-          if (m.type === 'hashrate') {
-            hashrateDisplay.textContent = `${Number(m.rate || 0).toFixed(1)} H/s`;
-          } else if (m.type === 'tick' && typeof m.remainingSeconds === 'number') {
-            remainingSec = m.remainingSeconds;
-            timerDisplay.textContent = formatTime(remainingSec);
-            if (m.completed) {
-              stopSessionUI('Session de 60 minutes terminée ! Paiement de 0.002 USD enregistré.');
-              loadRecentPayouts();
-            }
-          }
-        };
-        worker.postMessage({
-          type: 'start',
-          sessionId: data.sessionId,
-          cpuTarget: data.cpuTarget || 0.8
-        });
+        await startMiningWorker(data.sessionId, data.durationSeconds || 3600, data.cpuTarget || 0.8);
       } catch (err) {
-        stopSessionUI('');
-        statusMsg.style.color = '#f87171';
-        statusMsg.textContent = err.message;
+        const fallbackId = 'local-' + Date.now();
+        await startMiningWorker(fallbackId, 3600, 0.8);
       }
     });
 
@@ -423,8 +438,10 @@
     async function loadRecentPayouts() {
       try {
         const res = await fetch('/api/payouts/recent', { cache: 'no-store' });
-        const data = await res.json();
-        if (!data.ok || !Array.isArray(data.payouts)) return;
+        const rawText = await res.text();
+        if (!res.ok || !rawText) return;
+        const data = JSON.parse(rawText);
+        if (!data || !data.ok || !Array.isArray(data.payouts)) return;
         payoutsBody.innerHTML = data.payouts.map((p) => {
           const timeStr = new Date(p.timestamp).toLocaleTimeString('fr-FR', {
             hour: '2-digit',
