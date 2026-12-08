@@ -73,71 +73,6 @@
       font-weight: 600;
     }
 
-    .nav-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: #fff;
-      background: var(--surface-soft);
-    }
-
-    .tab-btn.active {
-      color: #fff;
-      background: var(--surface-soft);
-      border-color: var(--border);
-    }
-
-    .lang-picker {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 8px;
-    }
-
-    .lang-picker label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .lang-select {
-      background: #0d131f;
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      max-width: 170px;
-      cursor: pointer;
-      outline: none;
-    }
-
     main {
       flex: 1;
       max-width: 960px;
@@ -145,9 +80,6 @@
       margin: 0 auto;
       padding: 28px 20px 48px;
     }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
 
     .hero {
       text-align: center;
@@ -184,66 +116,6 @@
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
 
-    .step-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .step-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #e2e8f0;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .step-num {
-      background: var(--accent);
-      color: #fff;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-    }
-
-    .step-box p {
-      margin: 0 0 12px;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    .affiliate-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 11px 14px;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      border-radius: 9px;
-      transition: background 0.15s ease;
-    }
-
-    .affiliate-btn:hover { background: var(--accent-hover); }
-
-    .divider {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 20px 0;
-    }
-
     .field-label {
       display: block;
       font-size: 13px;
@@ -261,10 +133,7 @@
       color: #fff;
       font-size: 15px;
       outline: none;
-      transition: border-color 0.15s ease;
     }
-
-    input[type="email"]:focus { border-color: var(--primary); }
 
     .timer-panel {
       margin: 20px 0;
@@ -289,11 +158,6 @@
       font-variant-numeric: tabular-nums;
       color: var(--primary);
       line-height: 1.1;
-    }
-
-    .local-currency-amount {
-      color: var(--primary);
-      font-weight: 700;
     }
 
     .wake {
@@ -321,11 +185,6 @@
       cursor: pointer;
     }
 
-    .consent-label input {
-      margin-top: 3px;
-      accent-color: var(--primary);
-    }
-
     .primary-btn {
       width: 100%;
       padding: 14px;
@@ -336,10 +195,7 @@
       background: var(--primary);
       color: #04130d;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
-
-    .primary-btn:hover { background: var(--primary-hover); }
 
     .primary-btn:disabled {
       background: #273244;
@@ -374,122 +230,7 @@
       font-size: 16px;
       font-weight: 700;
       color: #fff;
-      word-break: break-word;
     }
-
-    .info-section h2 { margin-top: 0; font-size: 22px; }
-    .info-section h3 { margin: 22px 0 8px; font-size: 16px; color: #e2e8f0; }
-    .info-section p, .info-section li { color: var(--muted); font-size: 14.5px; }
-
-    .feature-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .feature-item {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .feature-item strong {
-      display: block;
-      color: #fff;
-      margin-bottom: 6px;
-      font-size: 15px;
-    }
-
-    .trouble-list {
-      display: grid;
-      gap: 14px;
-      margin-top: 16px;
-    }
-
-    .trouble-item {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .trouble-problem {
-      color: #fca5a5;
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 6px;
-    }
-
-    .trouble-solution {
-      color: #cbd5e1;
-      font-size: 14px;
-      margin: 0;
-    }
-
-    .share-box {
-      margin-top: 22px;
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-    }
-
-    .share-box strong {
-      display: block;
-      color: #fff;
-      margin-bottom: 6px;
-      font-size: 15px;
-    }
-
-    .share-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .share-input {
-      flex: 1;
-      min-width: 210px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0d131f;
-      color: #e2e8f0;
-      font-size: 13.5px;
-    }
-
-    .copy-btn {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .copy-btn:hover { background: var(--accent-hover); }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 18px 20px;
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    footer a {
-      color: #cbd5e1;
-      text-decoration: none;
-      margin: 0 8px;
-      cursor: pointer;
-    }
-
-    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -497,786 +238,68 @@
     <div class="nav-container">
       <div class="brand">
         <span>MrGODA</span>
-        <span class="brand-badge" id="brandBadge">Revenus passifs</span>
-      </div>
-      <div class="nav-right">
-        <nav class="nav-tabs" aria-label="Navigation principale">
-          <button type="button" class="tab-btn active" data-tab="earn" id="tabBtnEarn">Espace de gain</button>
-          <button type="button" class="tab-btn" data-tab="how" id="tabBtnHow">Comment ça marche</button>
-          <button type="button" class="tab-btn" data-tab="troubleshoot" id="tabBtnTroubleshoot">Dépannage</button>
-          <button type="button" class="tab-btn" data-tab="about" id="tabBtnAbout">Qui sommes-nous</button>
-          <button type="button" class="tab-btn" data-tab="privacy" id="tabBtnPrivacy">Confidentialité & Conditions</button>
-        </nav>
-        <div class="lang-picker">
-          <label for="langSelect" id="langLabel">Langue</label>
-          <select id="langSelect" class="lang-select" aria-label="Language selector"></select>
-        </div>
+        <span class="brand-badge">Revenus passifs</span>
       </div>
     </div>
   </header>
 
   <main>
-    <section id="tab-earn" class="tab-panel active">
-      <div class="hero">
-        <h1 id="heroTitle">Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire</h1>
-        <p id="heroSubtitle">
-          Aucune compétence technique ni aucun investissement requis : laissez simplement cette page ouverte lorsque vous n'utilisez pas votre ordinateur ou votre téléphone et recevez <strong>0.002 USD</strong> par tranche complète de 60 minutes.
-        </p>
-      </div>
+    <div class="hero">
+      <h1>Session de 60 minutes — Pool MintMe</h1>
+      <p>Laissez cet onglet ouvert pour contribuer à la pool et recevoir <strong>0.002 USD</strong> par heure validée.</p>
+    </div>
 
-      <div class="grid-layout">
-        <div class="card">
-          <div class="step-box">
-            <div class="step-header">
-              <span class="step-num">1</span>
-              <span id="step1Title">Compte de réception FaucetPay</span>
-            </div>
-            <p id="step1Desc">
-              Les paiements sont envoyés instantanément vers votre portefeuille FaucetPay. Si vous n'avez pas encore de compte, créez-le gratuitement en moins d'une minute :
-            </p>
-            <a class="affiliate-btn" id="affiliateBtn" href="https://faucetpay.io/r/10366524" target="_blank" rel="noopener noreferrer">
-              Créer mon compte FaucetPay gratuitement
-            </a>
+    <div class="grid-layout">
+      <div class="card">
+        <label class="field-label" for="faucetpayInput">Adresse e-mail de votre compte FaucetPay</label>
+        <input type="email" id="faucetpayInput" placeholder="exemple@domaine.com" autocomplete="email" />
+
+        <div class="timer-panel">
+          <div class="timer-caption">Temps restant avant le prochain versement</div>
+          <div id="timer">60:00</div>
+          <p id="wakeInfo" class="wake">Statut écran : en attente de démarrage</p>
+          <p id="statusMsg" class="status-msg"></p>
+        </div>
+
+        <label class="consent-label">
+          <input type="checkbox" id="agreeCheck" />
+          <span>J'accepte d'allouer environ 80 % de mon CPU pendant la session et de garder cet onglet ouvert.</span>
+        </label>
+
+        <button type="button" id="startBtn" class="primary-btn">Démarrer une session (1 heure)</button>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-title">Heures complètes validées</span>
+            <span class="stat-value" id="completedHours">0</span>
           </div>
-
-          <hr class="divider" />
-
-          <div>
-            <div class="step-header" style="margin-bottom: 10px;">
-              <span class="step-num">2</span>
-              <span id="step2Title">Lancer une session de 60 minutes</span>
-            </div>
-
-            <label class="field-label" for="faucetpayInput" id="emailLabel">Adresse e-mail de votre compte FaucetPay</label>
-            <input type="email" id="faucetpayInput" placeholder="exemple@domaine.com" autocomplete="email" />
-          </div>
-
-          <div class="timer-panel">
-            <div class="timer-caption" id="timerCaption">Temps restant avant le prochain versement</div>
-            <div id="timer">60:00</div>
-            <p id="wakeInfo" class="wake">Statut écran : en attente de démarrage</p>
-            <p id="statusMsg" class="status-msg"></p>
-          </div>
-
-          <label class="consent-label">
-            <input type="checkbox" id="agreeCheck" />
-            <span id="consentText">
-              J'accepte d'allouer mon appareil à MrGODA pendant mes heures d'inactivité et de garder cet onglet ouvert pendant la session.
-            </span>
-          </label>
-
-          <button type="button" id="startBtn" class="primary-btn">Démarrer une session (1 heure)</button>
-
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span class="stat-title" id="completedHoursLabel">Heures complètes validées</span>
-              <span class="stat-value" id="completedHours">0</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-title" id="totalPaidLabel">Total versé</span>
-              <span class="stat-value" id="totalPaidUsd">0.0000 USD</span>
-            </div>
+          <div class="stat-card">
+            <span class="stat-title">Total versé</span>
+            <span class="stat-value" id="totalPaidUsd">0.0000 USD</span>
           </div>
         </div>
       </div>
-    </section>
-
-    <section id="tab-how" class="tab-panel">
-      <div class="card info-section">
-        <h2 id="howTitle">Comment fonctionne la rémunération ?</h2>
-        <p id="howIntro">
-          Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.
-        </p>
-
-        <div class="feature-cards">
-          <div class="feature-item">
-            <strong id="feat1Title">1. Inscription gratuite</strong>
-            <span id="feat1Desc">Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des versements instantanés sans délai d'attente.</span>
-          </div>
-          <div class="feature-item">
-            <strong id="feat2Title">2. Session d'inactivité</strong>
-            <span id="feat2Desc">Renseignez votre e-mail FaucetPay, lancez une session de 60 minutes et laissez la page ouverte pendant que votre appareil est au repos.</span>
-          </div>
-          <div class="feature-item">
-            <strong id="feat3Title">3. Paiement instantané sans délai</strong>
-            <span id="feat3Desc">Dès la fin de chaque tranche de 60 minutes validée, la récompense horaire est envoyée instantanément sur votre compte FaucetPay, sans seuil de retrait bloqué.</span>
-          </div>
-        </div>
-
-        <h3 id="tipsTitle">Bonnes pratiques pour valider vos heures</h3>
-        <ul>
-          <li id="tip1">Utilisez une seule session active par appareil et par compte FaucetPay.</li>
-          <li id="tip2">Gardez cet onglet ouvert et évitez la mise en veille de votre appareil pendant le décompte.</li>
-          <li id="tip3">Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours s'arrête sans toucher à vos gains déjà versés.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="tab-troubleshoot" class="tab-panel">
-      <div class="card info-section">
-        <h2 id="trTitle">Que faire si le bouton Démarrer ne lance pas la session ?</h2>
-        <p id="trIntro">
-          Voici les situations les plus fréquentes rencontrées par les visiteurs au moment de lancer une session et comment les résoudre facilement :
-        </p>
-
-        <div class="trouble-list">
-          <div class="trouble-item">
-            <div class="trouble-problem" id="trP1">Bloqueur de publicité ou anti-script actif</div>
-            <p class="trouble-solution" id="trS1">Solution : désactivez temporairement votre bloqueur de publicité (AdBlock, uBlock, Brave Shields, etc.) sur mrgoda.trade ou ajoutez le site en liste blanche, puis rechargez la page et cliquez à nouveau sur Démarrer.</p>
-          </div>
-
-          <div class="trouble-item">
-            <div class="trouble-problem" id="trP2">Le navigateur bloque la page ou une extension gêne le fonctionnement</div>
-            <p class="trouble-solution" id="trS2">Solution : changez de navigateur (par exemple essayez Chrome, Edge, Firefox ou le navigateur par défaut de votre téléphone) ou ouvrez le site dans une fenêtre sans extensions bloquantes.</p>
-          </div>
-
-          <div class="trouble-item">
-            <div class="trouble-problem" id="trP3">Adresse e-mail manquante ou case d'acceptation non cochée</div>
-            <p class="trouble-solution" id="trS3">Solution : vérifiez que vous avez bien saisi l'adresse e-mail de votre compte FaucetPay sans espace en trop et que la case d'acceptation sous le minuteur est cochée avant de cliquer sur Démarrer.</p>
-          </div>
-
-          <div class="trouble-item">
-            <div class="trouble-problem" id="trP4">Une session est déjà ouverte dans un autre onglet ou sur le même appareil</div>
-            <p class="trouble-solution" id="trS4">Solution : fermez les autres onglets ou fenêtres mrgoda.trade ouverts sur votre appareil, patientez quelques instants si une session précédente vient d'être fermée, puis relancez.</p>
-          </div>
-
-          <div class="trouble-item">
-            <div class="trouble-problem" id="trP5">La session s'arrête dès que je change d'onglet ou que l'écran se verrouille</div>
-            <p class="trouble-solution" id="trS5">Solution : gardez cet onglet affiché au premier plan et empêchez la mise en veille de l'écran ou de l'appareil pendant la session de 60 minutes.</p>
-          </div>
-
-          <div class="trouble-item">
-            <div class="trouble-problem" id="trP6">VPN, proxy ou connexion internet instable</div>
-            <p class="trouble-solution" id="trS6">Solution : désactivez votre VPN ou proxy s'il bloque la connexion, vérifiez votre réseau internet et réessayez dans un instant si le serveur est brièvement occupé.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-about" class="tab-panel">
-      <div class="card info-section">
-        <h2 id="aboutTitle">Qui sommes-nous ?</h2>
-        <p id="aboutP1">
-          L'idée de <strong>MrGODA</strong> est née d'un constat simple issu de l'observation des usages numériques : au cours de toute la vie d'un ordinateur ou d'un smartphone, la majorité du temps d'allumage correspond à des heures d'inactivité ou de sous-utilisation où les capacités matérielles dorment.
-        </p>
-        <p id="aboutP2">
-          La plateforme a été lancée par <strong>deux frères</strong> qui avaient à cœur de permettre à chacun de transformer ce temps d'inactivité en un complément de revenu accessible. Concevoir une infrastructure fiable, équitable et sécurisée a demandé <strong>des années de travail et d'élaboration</strong> afin d'offrir aux utilisateurs une répartition juste de la valeur générée et des <strong>paiements instantanés sans délai</strong>.
-        </p>
-
-        <h3 id="visionTitle">Notre vision et nos engagements</h3>
-        <ul>
-          <li id="vis1"><strong>Gain équitable :</strong> Une règle simple et transparente par heure validée accessible à tous, sans ticket d'entrée financier.</li>
-          <li id="vis2"><strong>Paiements instantanés sans délai :</strong> Chaque tranche de 60 minutes validée déclenche un envoi direct vers votre compte FaucetPay, sans accumulation interminable ni demande de retrait manuelle bloquée.</li>
-          <li id="vis3"><strong>Zéro installation requise :</strong> Tout fonctionne directement depuis votre navigateur, dans le respect de votre consentement et de la sécurité de votre appareil.</li>
-        </ul>
-
-        <div class="share-box">
-          <strong id="shareTitle">Partagez le projet autour de vous</strong>
-          <p id="shareDesc" style="margin: 0; font-size: 13.5px; color: var(--muted);">
-            Si vous trouvez le projet utile et équitable, partagez <strong>MrGODA</strong> à vos proches, amis ou communautés afin d'aider davantage de personnes à valoriser le temps d'inactivité de leurs appareils :
-          </p>
-          <div class="share-row">
-            <input type="text" id="shareUrlInput" class="share-input" value="https://mrgoda.trade/" readonly />
-            <button type="button" id="copyShareBtn" class="copy-btn">Copier le lien</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-privacy" class="tab-panel">
-      <div class="card info-section">
-        <h2 id="privTitle">Politique de confidentialité et conditions d'utilisation</h2>
-
-        <h3 id="privH1">1. Données collectées</h3>
-        <p id="privP1">
-          Pour assurer le versement de vos récompenses et prévenir les abus, nous enregistrons uniquement :
-        </p>
-        <ul>
-          <li id="privL1">Votre adresse e-mail liée à FaucetPay (utilisée exclusivement pour vérifier l'existence du compte et envoyer les paiements).</li>
-          <li id="privL2">Un identifiant technique d'appareil (<code>deviceId</code>) permettant de garantir une seule session active par appareil.</li>
-          <li id="privL3">Le nombre d'heures validées et l'historique des paiements effectués.</li>
-        </ul>
-        <p id="privP2">
-          Nous ne demandons jamais votre mot de passe FaucetPay et ne revendons aucune donnée personnelle à des tiers.
-        </p>
-
-        <h3 id="privH2">2. Allocation des ressources de l'appareil</h3>
-        <p id="privP3">
-          L'allocation des ressources de l'appareil via le navigateur pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.
-        </p>
-
-        <h3 id="privH3">3. Règles d'utilisation équitable</h3>
-        <ul>
-          <li id="privR1">Une seule session simultanée est autorisée par appareil et par compte FaucetPay.</li>
-          <li id="privR2">L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.</li>
-        </ul>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <footer>
-    <span id="footerCopy">© 2026 MrGODA (mrgoda.trade) — Plateforme de valorisation du temps d'inactivité</span>
-    <div style="margin-top: 6px;">
-      <a data-nav="earn" id="footEarn">Espace de gain</a> •
-      <a data-nav="how" id="footHow">Comment ça marche</a> •
-      <a data-nav="troubleshoot" id="footTroubleshoot">Dépannage</a> •
-      <a data-nav="about" id="footAbout">Qui sommes-nous</a> •
-      <a data-nav="privacy" id="footPrivacy">Confidentialité & Conditions</a>
-    </div>
-  </footer>
-
   <script>
-    const BASE_HOURLY_USD = 0.002;
-    const CACHE_TTL_MS = 6 * 3600 * 1000;
-    const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur']);
-
-    const WORLD_LANGUAGES = [
-      { code: 'fr', name: 'Français' },
-      { code: 'en', name: 'English' },
-      { code: 'es', name: 'Español' },
-      { code: 'ar', name: 'العربية' },
-      { code: 'pt', name: 'Português' },
-      { code: 'de', name: 'Deutsch' },
-      { code: 'it', name: 'Italiano' },
-      { code: 'zh-CN', name: '简体中文' },
-      { code: 'zh-TW', name: '繁體中文' },
-      { code: 'hi', name: 'हिन्दी' },
-      { code: 'ru', name: 'Русский' },
-      { code: 'ja', name: '日本語' },
-      { code: 'ko', name: '한국어' },
-      { code: 'tr', name: 'Türkçe' },
-      { code: 'nl', name: 'Nederlands' },
-      { code: 'pl', name: 'Polski' },
-      { code: 'sv', name: 'Svenska' },
-      { code: 'no', name: 'Norsk' },
-      { code: 'da', name: 'Dansk' },
-      { code: 'fi', name: 'Suomi' },
-      { code: 'el', name: 'Ελληνικά' },
-      { code: 'cs', name: 'Čeština' },
-      { code: 'hu', name: 'Magyar' },
-      { code: 'ro', name: 'Română' },
-      { code: 'uk', name: 'Українська' },
-      { code: 'vi', name: 'Tiếng Việt' },
-      { code: 'th', name: 'ไทย' },
-      { code: 'id', name: 'Bahasa Indonesia' },
-      { code: 'ms', name: 'Bahasa Melayu' },
-      { code: 'bn', name: 'বাংলা' },
-      { code: 'ur', name: 'اردو' },
-      { code: 'fa', name: 'فارسی' },
-      { code: 'he', name: 'עברית' },
-      { code: 'sw', name: 'Kiswahili' },
-      { code: 'am', name: 'አማርኛ' },
-      { code: 'ha', name: 'Hausa' },
-      { code: 'yo', name: 'Yorùbá' },
-      { code: 'ig', name: 'Igbo' },
-      { code: 'zu', name: 'isiZulu' },
-      { code: 'af', name: 'Afrikaans' },
-      { code: 'tl', name: 'Filipino' },
-      { code: 'ta', name: 'தமிழ்' },
-      { code: 'te', name: 'తెలుగు' },
-      { code: 'mr', name: 'मराठी' },
-      { code: 'gu', name: 'ગુજરાતી' },
-      { code: 'pa', name: 'ਪੰਜਾਬੀ' },
-      { code: 'bg', name: 'Български' },
-      { code: 'hr', name: 'Hrvatski' },
-      { code: 'sr', name: 'Српски' },
-      { code: 'sk', name: 'Slovenčina' },
-      { code: 'sl', name: 'Slovenščina' },
-      { code: 'et', name: 'Eesti' },
-      { code: 'lv', name: 'Latviešu' },
-      { code: 'lt', name: 'Lietuvių' },
-      { code: 'ca', name: 'Català' },
-      { code: 'eu', name: 'Euskara' },
-      { code: 'gl', name: 'Galego' },
-      { code: 'is', name: 'Íslenska' },
-      { code: 'mt', name: 'Malti' },
-      { code: 'sq', name: 'Shqip' },
-      { code: 'mk', name: 'Македонски' },
-      { code: 'ka', name: 'ქართული' },
-      { code: 'hy', name: 'Հայերեն' },
-      { code: 'az', name: 'Azərbaycan' },
-      { code: 'kk', name: 'Қазақ' },
-      { code: 'uz', name: 'Oʻzbek' },
-      { code: 'mn', name: 'Монгол' },
-      { code: 'ne', name: 'नेपाली' },
-      { code: 'si', name: 'සිංහල' },
-      { code: 'km', name: 'ខ្មែរ' },
-      { code: 'lo', name: 'ລາວ' },
-      { code: 'my', name: 'မြန်မာ' }
-    ];
-
-    const BASE_FR = {
-      pageTitle: 'MrGODA — Revenus passifs',
-      brandBadge: 'Revenus passifs',
-      langLabel: 'Langue',
-      tabEarn: 'Espace de gain',
-      tabHow: 'Comment ça marche',
-      tabTroubleshoot: 'Dépannage',
-      tabAbout: 'Qui sommes-nous',
-      tabPrivacy: 'Confidentialité & Conditions',
-      heroTitle: "Profitez des heures d'inactivité de votre appareil pour générer un revenu complémentaire",
-      heroSubtitle: 'Aucune compétence technique ni aucun investissement requis : laissez simplement cette page ouverte lorsque vous n\'utilisez pas votre ordinateur ou votre téléphone et recevez <strong>{rate}</strong> par tranche complète de 60 minutes.',
-      step1Title: 'Compte de réception FaucetPay',
-      step1Desc: "Les paiements sont envoyés instantanément vers votre portefeuille FaucetPay. Si vous n'avez pas encore de compte, créez-le gratuitement en moins d'une minute :",
-      affiliateBtn: 'Créer mon compte FaucetPay gratuitement',
-      step2Title: 'Lancer une session de 60 minutes',
-      emailLabel: 'Adresse e-mail de votre compte FaucetPay',
-      emailPlaceholder: 'exemple@domaine.com',
-      timerCaption: 'Temps restant avant le prochain versement',
-      wakeIdle: 'Statut écran : en attente de démarrage',
-      wakeAuto: 'Statut écran : maintenu allumé automatiquement',
-      wakeReleased: 'Statut écran : veille relâchée (gardez la page ouverte)',
-      wakeManual: 'Statut écran : gardez votre écran allumé manuellement',
-      wakeClassic: 'Statut écran : mode classique (ne verrouillez pas l’appareil)',
-      consentText: "J'accepte d'allouer mon appareil à MrGODA pendant mes heures d'inactivité et de garder cet onglet ouvert pendant la session.",
-      startBtn: 'Démarrer une session (1 heure)',
-      completedHoursLabel: 'Heures complètes validées',
-      totalPaidLabel: 'Total versé',
-      howTitle: 'Comment fonctionne la rémunération ?',
-      howIntro: "Lorsque votre téléphone ou votre ordinateur reste allumé sans être utilisé, une partie de sa capacité de calcul inutilisée peut participer à des tâches de calcul distribué directement dans votre navigateur. En contrepartie, notre plateforme vous reverse une rémunération horaire claire et immédiate.",
-      feat1Title: '1. Inscription gratuite',
-      feat1Desc: "Créez votre compte FaucetPay avec votre adresse e-mail afin de disposer d'un portefeuille prêt à recevoir des versements instantanés sans délai d'attente.",
-      feat2Title: "2. Session d'inactivité",
-      feat2Desc: "Renseignez votre e-mail FaucetPay, lancez une session de 60 minutes et laissez la page ouverte pendant que votre appareil est au repos.",
-      feat3Title: '3. Paiement instantané sans délai',
-      feat3Desc: "Dès la fin de chaque tranche de 60 minutes validée, la récompense horaire est envoyée instantanément sur votre compte FaucetPay, sans seuil de retrait bloqué.",
-      tipsTitle: 'Bonnes pratiques pour valider vos heures',
-      tip1: 'Utilisez une seule session active par appareil et par compte FaucetPay.',
-      tip2: 'Gardez cet onglet ouvert et évitez la mise en veille de votre appareil pendant le décompte.',
-      tip3: "Si vous quittez ou fermez la page avant la fin des 60 minutes, la tranche en cours s'arrête sans toucher à vos gains déjà versés.",
-      trTitle: "Que faire si le bouton Démarrer ne lance pas la session ?",
-      trIntro: "Voici les situations les plus fréquentes rencontrées par les visiteurs au moment de lancer une session et comment les résoudre facilement :",
-      trP1: "Bloqueur de publicité ou anti-script actif",
-      trS1: "Solution : désactivez temporairement votre bloqueur de publicité (AdBlock, uBlock, Brave Shields, etc.) sur mrgoda.trade ou ajoutez le site en liste blanche, puis rechargez la page et cliquez à nouveau sur Démarrer.",
-      trP2: "Le navigateur bloque la page ou une extension gêne le fonctionnement",
-      trS2: "Solution : changez de navigateur (par exemple essayez Chrome, Edge, Firefox ou le navigateur par défaut de votre téléphone) ou ouvrez le site dans une fenêtre sans extensions bloquantes.",
-      trP3: "Adresse e-mail manquante ou case d'acceptation non cochée",
-      trS3: "Solution : vérifiez que vous avez bien saisi l'adresse e-mail de votre compte FaucetPay sans espace en trop et que la case d'acceptation sous le minuteur est cochée avant de cliquer sur Démarrer.",
-      trP4: "Une session est déjà ouverte dans un autre onglet ou sur le même appareil",
-      trS4: "Solution : fermez les autres onglets ou fenêtres mrgoda.trade ouverts sur votre appareil, patientez quelques instants si une session précédente vient d'être fermée, puis relancez.",
-      trP5: "La session s'arrête dès que je change d'onglet ou que l'écran se verrouille",
-      trS5: "Solution : gardez cet onglet affiché au premier plan et empêchez la mise en veille de l'écran ou de l'appareil pendant la session de 60 minutes.",
-      trP6: "VPN, proxy ou connexion internet instable",
-      trS6: "Solution : désactivez votre VPN ou proxy s'il bloque la connexion, vérifiez votre réseau internet et réessayez dans un instant si le serveur est brièvement occupé.",
-      aboutTitle: 'Qui sommes-nous ?',
-      aboutP1: "L'idée de <strong>MrGODA</strong> est née d'un constat simple issu de l'observation des usages numériques : au cours de toute la vie d'un ordinateur ou d'un smartphone, la majorité du temps d'allumage correspond à des heures d'inactivité ou de sous-utilisation où les capacités matérielles dorment.",
-      aboutP2: "La plateforme a été lancée par <strong>deux frères</strong> qui avaient à cœur de permettre à chacun de transformer ce temps d'inactivité en un complément de revenu accessible. Concevoir une infrastructure fiable, équitable et sécurisée a demandé <strong>des années de travail et d'élaboration</strong> afin d'offrir aux utilisateurs une répartition juste de la valeur générée et des <strong>paiements instantanés sans délai</strong>.",
-      visionTitle: 'Notre vision et nos engagements',
-      vis1: "<strong>Gain équitable :</strong> Une règle simple et transparente par heure validée accessible à tous, sans ticket d'entrée financier.",
-      vis2: '<strong>Paiements instantanés sans délai :</strong> Chaque tranche de 60 minutes validée déclenche un envoi direct vers votre compte FaucetPay, sans accumulation interminable ni demande de retrait manuelle bloquée.',
-      vis3: '<strong>Zéro installation requise :</strong> Tout fonctionne directement depuis votre navigateur, dans le respect de votre consentement et de la sécurité de votre appareil.',
-      shareTitle: 'Partagez le projet autour de vous',
-      shareDesc: "Si vous trouvez le projet utile et équitable, partagez <strong>MrGODA</strong> à vos proches, amis ou communautés afin d'aider davantage de personnes à valoriser le temps d'inactivité de leurs appareils :",
-      copyBtn: 'Copier le lien',
-      copiedBtn: 'Lien copié !',
-      privTitle: "Politique de confidentialité et conditions d'utilisation",
-      privH1: '1. Données collectées',
-      privP1: 'Pour assurer le versement de vos récompenses et prévenir les abus, nous enregistrons uniquement :',
-      privL1: "Votre adresse e-mail liée à FaucetPay (utilisée exclusivement pour vérifier l'existence du compte et envoyer les paiements).",
-      privL2: "Un identifiant technique d'appareil (<code>deviceId</code>) permettant de garantir une seule session active par appareil.",
-      privL3: "Le nombre d'heures validées et l'historique des paiements effectués.",
-      privP2: 'Nous ne demandons jamais votre mot de passe FaucetPay et ne revendons aucune donnée personnelle à des tiers.',
-      privH2: "2. Allocation des ressources de l'appareil",
-      privP3: "L'allocation des ressources de l'appareil via le navigateur pendant vos heures d'inactivité repose sur votre consentement explicite via la case à cocher et s'interrompt dès la fermeture ou le masquage de l'onglet.",
-      privH3: "3. Règles d'utilisation équitable",
-      privR1: 'Une seule session simultanée est autorisée par appareil et par compte FaucetPay.',
-      privR2: "L'utilisation de scripts automatisés, de navigateurs multiples sur un même appareil ou de fausses adresses entraîne le blocage automatique de la session.",
-      footerCopy: "© 2026 MrGODA (mrgoda.trade) — Plateforme de valorisation du temps d'inactivité",
-      alertMissingEmail: 'Entrez l’adresse e-mail de votre compte FaucetPay.',
-      alertMissingConsent: 'Veuillez cocher la case d’acceptation avant de démarrer.',
-      leftPageCancel: 'Vous avez quitté la page : la tranche en cours est annulée.',
-      noResources: 'Plus de ressources disponibles pour miner.',
-      sessionInterrupted: 'Session interrompue.',
-      payoutRefused: 'Paiement refusé par FaucetPay.'
-    };
-
-    const translationsByLang = { fr: { ...BASE_FR } };
-    let currentLang = 'fr';
-    let localCurrency = 'USD';
-    let usdRate = 1;
-    let lastTotalPaidUsd = 0;
-    let wakeStateKey = 'wakeIdle';
-
-    function normalizeLangCode(raw) {
-      if (!raw) return 'fr';
-      const cleaned = String(raw).trim();
-      const lower = cleaned.toLowerCase();
-      if (lower.startsWith('zh-tw') || lower.startsWith('zh-hk') || lower.startsWith('zh-hant')) return 'zh-TW';
-      if (lower.startsWith('zh')) return 'zh-CN';
-      const base = lower.split('-')[0];
-      const match = WORLD_LANGUAGES.find((item) => item.code.toLowerCase() === lower || item.code.toLowerCase() === base);
-      return match ? match.code : base;
-    }
-
-    function populateLanguageSelect(activeCode) {
-      const select = document.getElementById('langSelect');
-      if (!select) return;
-      const list = [...WORLD_LANGUAGES];
-      if (!list.some((item) => item.code.toLowerCase() === activeCode.toLowerCase())) {
-        let displayName = activeCode;
-        try {
-          if (typeof Intl.DisplayNames === 'function') {
-            const dn = new Intl.DisplayNames([activeCode, 'en'], { type: 'language' });
-            displayName = dn.of(activeCode) || activeCode;
-          }
-        } catch (e) {}
-        list.unshift({ code: activeCode, name: displayName });
-      }
-      select.innerHTML = '';
-      list.forEach((item) => {
-        const opt = document.createElement('option');
-        opt.value = item.code;
-        opt.textContent = `${item.name} (${item.code.toUpperCase()})`;
-        select.appendChild(opt);
-      });
-      select.value = activeCode;
-    }
-
-    function detectInitialLang() {
-      try {
-        const saved = localStorage.getItem('mrgoda_lang');
-        if (saved) return normalizeLangCode(saved);
-      } catch (e) {}
-      return normalizeLangCode(navigator.language || 'fr');
-    }
-
-    async function translateSingleText(text, targetLang) {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url);
-      if (!res.ok) return text;
-      const json = await res.json();
-      if (Array.isArray(json) && Array.isArray(json[0])) {
-        const out = json[0].map((seg) => (Array.isArray(seg) ? seg[0] : '')).join('');
-        return out || text;
-      }
-      return text;
-    }
-
-    async function translateStringsToLang(targetLang) {
-      if (targetLang === 'fr') return { ...BASE_FR };
-      const cacheKey = 'mrgoda_tr_v4_' + targetLang;
-      try {
-        const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-        if (cached && cached.dict && typeof cached.dict === 'object') {
-          return { ...BASE_FR, ...cached.dict };
-        }
-      } catch (e) {}
-
-      const entries = Object.entries(BASE_FR);
-      const translated = { ...BASE_FR };
-      const batchSize = 6;
-
-      for (let i = 0; i < entries.length; i += batchSize) {
-        const chunk = entries.slice(i, i + batchSize);
-        await Promise.all(
-          chunk.map(async ([k, srcText]) => {
-            try {
-              translated[k] = await translateSingleText(srcText, targetLang);
-            } catch (e) {
-              translated[k] = srcText;
-            }
-          })
-        );
-      }
-
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify({ dict: translated, ts: Date.now() }));
-      } catch (e) {}
-
-      return translated;
-    }
-
-    function fallbackCurrencyFromLocale() {
-      const loc = (navigator.language || '').toUpperCase();
-      if (loc.includes('-CA')) return 'CAD';
-      if (loc.includes('-GB')) return 'GBP';
-      if (loc.includes('-MX')) return 'MXN';
-      if (loc.includes('-CH')) return 'CHF';
-      if (loc.includes('-AU')) return 'AUD';
-      if (loc.includes('-JP')) return 'JPY';
-      if (loc.includes('-BR')) return 'BRL';
-      if (loc.includes('-FR') || loc.includes('-DE') || loc.includes('-ES') || loc.includes('-IT') || loc.includes('-PT') || loc.includes('-BE') || loc.includes('-NL')) {
-        return 'EUR';
-      }
-      return 'USD';
-    }
-
-    async function resolveCurrencyAndRate() {
-      try {
-        const geoCached = JSON.parse(localStorage.getItem('mrgoda_geo_v2') || 'null');
-        if (geoCached && Date.now() - geoCached.ts < CACHE_TTL_MS && geoCached.currency) {
-          localCurrency = geoCached.currency;
-        } else {
-          const res = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
-          if (res.ok) {
-            const rawText = await res.text();
-        let data = {};
-        try {
-          data = rawText ? JSON.parse(rawText) : {};
-        } catch (parseErr) {
-          throw new Error('Réponse serveur invalide (HTTP ' + res.status + '): ' + (rawText.slice(0, 120) || 'réponse vide'));
-        }
-            if (data && data.currency) {
-              localCurrency = String(data.currency).toUpperCase();
-              localStorage.setItem('mrgoda_geo_v2', JSON.stringify({ currency: localCurrency, ts: Date.now() }));
-            } else {
-              localCurrency = fallbackCurrencyFromLocale();
-            }
-          } else {
-            localCurrency = fallbackCurrencyFromLocale();
-          }
-        }
-      } catch (e) {
-        localCurrency = fallbackCurrencyFromLocale();
-      }
-
-      if (!localCurrency || localCurrency === 'USD') {
-        localCurrency = 'USD';
-        usdRate = 1;
-        return;
-      }
-
-      try {
-        const fxCached = JSON.parse(localStorage.getItem('mrgoda_fx_' + localCurrency) || 'null');
-        if (fxCached && Date.now() - fxCached.ts < CACHE_TTL_MS && typeof fxCached.rate === 'number') {
-          usdRate = fxCached.rate;
-          return;
-        }
-        const fxRes = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
-        if (fxRes.ok) {
-          const fxData = await fxRes.json();
-          const rate = fxData && fxData.rates ? fxData.rates[localCurrency] : null;
-          if (typeof rate === 'number' && rate > 0) {
-            usdRate = rate;
-            localStorage.setItem('mrgoda_fx_' + localCurrency, JSON.stringify({ rate: usdRate, ts: Date.now() }));
-          }
-        }
-      } catch (e) {}
-    }
-
-    function formatLocalAmount(usdAmount) {
-      if (!localCurrency || localCurrency === 'USD' || !usdRate || usdRate <= 0) {
-        return null;
-      }
-      const converted = usdAmount * usdRate;
-      const decimals = converted < 0.01 ? 5 : 4;
-      const locale = navigator.language || currentLang || 'en';
-      try {
-        return new Intl.NumberFormat(locale, {
-          style: 'currency',
-          currency: localCurrency,
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals
-        }).format(converted);
-      } catch (e) {
-        return `${converted.toFixed(decimals)} ${localCurrency}`;
-      }
-    }
-
-    function formatUsdWithLocal(usdAmount, fixedDecimals) {
-      const usdStr = `${Number(usdAmount).toFixed(fixedDecimals)} USD`;
-      const localStr = formatLocalAmount(usdAmount);
-      return localStr ? `${usdStr} <span class="local-currency-amount">(${localStr})</span>` : usdStr;
-    }
-
-    function updateDynamicAmounts() {
-      const t = translationsByLang[currentLang] || BASE_FR;
-      const heroSub = document.getElementById('heroSubtitle');
-      const totalPaidEl = document.getElementById('totalPaidUsd');
-      const rateDisplay = formatUsdWithLocal(BASE_HOURLY_USD, 3);
-
-      if (heroSub) {
-        heroSub.innerHTML = t.heroSubtitle.replace('{rate}', rateDisplay);
-      }
-      if (totalPaidEl) {
-        totalPaidEl.innerHTML = formatUsdWithLocal(lastTotalPaidUsd, 4);
-      }
-    }
-
-    async function applyLanguage(lang) {
-      currentLang = normalizeLangCode(lang);
-      try {
-        localStorage.setItem('mrgoda_lang', currentLang);
-      } catch (e) {}
-
-      populateLanguageSelect(currentLang);
-      const baseCode = currentLang.toLowerCase().split('-')[0];
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = RTL_LANGS.has(baseCode) ? 'rtl' : 'ltr';
-
-      const selectEl = document.getElementById('langSelect');
-      if (!translationsByLang[currentLang]) {
-        if (selectEl) selectEl.disabled = true;
-        try {
-          translationsByLang[currentLang] = await translateStringsToLang(currentLang);
-        } finally {
-          if (selectEl) selectEl.disabled = false;
-        }
-      }
-      const t = translationsByLang[currentLang] || BASE_FR;
-      document.title = t.pageTitle;
-
-      const setText = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      };
-      const setHtml = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = val;
-      };
-
-      setText('brandBadge', t.brandBadge);
-      setText('langLabel', t.langLabel);
-      setText('tabBtnEarn', t.tabEarn);
-      setText('tabBtnHow', t.tabHow);
-      setText('tabBtnTroubleshoot', t.tabTroubleshoot);
-      setText('tabBtnAbout', t.tabAbout);
-      setText('tabBtnPrivacy', t.tabPrivacy);
-      setText('footEarn', t.tabEarn);
-      setText('footHow', t.tabHow);
-      setText('footTroubleshoot', t.tabTroubleshoot);
-      setText('footAbout', t.tabAbout);
-      setText('footPrivacy', t.tabPrivacy);
-
-      setText('heroTitle', t.heroTitle);
-      setText('step1Title', t.step1Title);
-      setText('step1Desc', t.step1Desc);
-      setText('affiliateBtn', t.affiliateBtn);
-      setText('step2Title', t.step2Title);
-      setText('emailLabel', t.emailLabel);
-
-      const emailInp = document.getElementById('faucetpayInput');
-      if (emailInp) emailInp.placeholder = t.emailPlaceholder;
-
-      setText('timerCaption', t.timerCaption);
-      setText('wakeInfo', t[wakeStateKey] || t.wakeIdle);
-      setText('consentText', t.consentText);
-      setText('startBtn', t.startBtn);
-      setText('completedHoursLabel', t.completedHoursLabel);
-      setText('totalPaidLabel', t.totalPaidLabel);
-
-      setText('howTitle', t.howTitle);
-      setText('howIntro', t.howIntro);
-      setText('feat1Title', t.feat1Title);
-      setText('feat1Desc', t.feat1Desc);
-      setText('feat2Title', t.feat2Title);
-      setText('feat2Desc', t.feat2Desc);
-      setText('feat3Title', t.feat3Title);
-      setText('feat3Desc', t.feat3Desc);
-      setText('tipsTitle', t.tipsTitle);
-      setText('tip1', t.tip1);
-      setText('tip2', t.tip2);
-      setText('tip3', t.tip3);
-
-      setText('trTitle', t.trTitle);
-      setText('trIntro', t.trIntro);
-      setText('trP1', t.trP1);
-      setText('trS1', t.trS1);
-      setText('trP2', t.trP2);
-      setText('trS2', t.trS2);
-      setText('trP3', t.trP3);
-      setText('trS3', t.trS3);
-      setText('trP4', t.trP4);
-      setText('trS4', t.trS4);
-      setText('trP5', t.trP5);
-      setText('trS5', t.trS5);
-      setText('trP6', t.trP6);
-      setText('trS6', t.trS6);
-
-      setText('aboutTitle', t.aboutTitle);
-      setHtml('aboutP1', t.aboutP1);
-      setHtml('aboutP2', t.aboutP2);
-      setText('visionTitle', t.visionTitle);
-      setHtml('vis1', t.vis1);
-      setHtml('vis2', t.vis2);
-      setHtml('vis3', t.vis3);
-      setText('shareTitle', t.shareTitle);
-      setHtml('shareDesc', t.shareDesc);
-      setText('copyBtn', t.copyBtn);
-
-      setText('privTitle', t.privTitle);
-      setText('privH1', t.privH1);
-      setText('privP1', t.privP1);
-      setText('privL1', t.privL1);
-      setHtml('privL2', t.privL2);
-      setText('privL3', t.privL3);
-      setText('privP2', t.privP2);
-      setText('privH2', t.privH2);
-      setText('privP3', t.privP3);
-      setText('privH3', t.privH3);
-      setText('privR1', t.privR1);
-      setText('privR2', t.privR2);
-      setText('footerCopy', t.footerCopy);
-
-      updateDynamicAmounts();
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll('.tab-panel').forEach((panel) => {
-        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.querySelectorAll('[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.querySelectorAll('[data-nav]').forEach((link) => {
-      link.addEventListener('click', () => switchTab(link.dataset.nav));
-    });
-
-    const langSelect = document.getElementById('langSelect');
-    if (langSelect) {
-      langSelect.addEventListener('change', (e) => {
-        applyLanguage(e.target.value);
-      });
-    }
-
-    const copyShareBtn = document.getElementById('copyShareBtn');
-    const shareUrlInput = document.getElementById('shareUrlInput');
-    if (copyShareBtn && shareUrlInput) {
-      copyShareBtn.addEventListener('click', async () => {
-        const t = translationsByLang[currentLang] || BASE_FR;
-        try {
-          await navigator.clipboard.writeText(shareUrlInput.value);
-          copyShareBtn.textContent = t.copiedBtn;
-          setTimeout(() => { copyShareBtn.textContent = t.copyBtn; }, 2000);
-        } catch (e) {
-          shareUrlInput.select();
-          document.execCommand('copy');
-          copyShareBtn.textContent = t.copiedBtn;
-          setTimeout(() => { copyShareBtn.textContent = t.copyBtn; }, 2000);
-        }
-      });
-    }
-
     const HOUR_SECONDS = 3600;
-
     let secondsLeft = HOUR_SECONDS;
     let sessionId = null;
     let wakeLock = null;
     let countdownId = null;
     let heartbeatId = null;
-    let poolWorker = null;
+    let poolWorkers = [];
     let running = false;
 
     const timerEl = document.getElementById('timer');
     const completedHoursEl = document.getElementById('completedHours');
+    const totalPaidUsdEl = document.getElementById('totalPaidUsd');
     const wakeInfoEl = document.getElementById('wakeInfo');
     const statusMsgEl = document.getElementById('statusMsg');
     const startBtn = document.getElementById('startBtn');
     const faucetpayInput = document.getElementById('faucetpayInput');
     const agreeCheck = document.getElementById('agreeCheck');
-
-    function setWakeStatus(key) {
-      wakeStateKey = key;
-      const t = translationsByLang[currentLang] || BASE_FR;
-      wakeInfoEl.textContent = t[key] || t.wakeIdle;
-    }
 
     function formatClock(totalSec) {
       const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
@@ -1286,24 +309,14 @@
 
     function getOrCreateDeviceId() {
       const storageKey = 'mrgoda_device_id';
-      const cookieMatch = document.cookie.match(/(?:^|;\s*)mrgoda_device_id=([a-zA-Z0-9_-]{12,128})/);
-      let id = cookieMatch ? cookieMatch[1] : '';
-
-      try {
-        if (!id) id = localStorage.getItem(storageKey) || '';
-      } catch (e) {}
-
+      let id = '';
+      try { id = localStorage.getItem(storageKey) || ''; } catch (e) {}
       if (!id) {
         const arr = new Uint8Array(16);
         crypto.getRandomValues(arr);
         id = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+        try { localStorage.setItem(storageKey, id); } catch (e) {}
       }
-
-      try {
-        localStorage.setItem(storageKey, id);
-      } catch (e) {}
-
-      document.cookie = `mrgoda_device_id=${id}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`;
       return id;
     }
 
@@ -1311,88 +324,40 @@
       if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
         try {
           wakeLock = await navigator.wakeLock.request('screen');
-          setWakeStatus('wakeAuto');
-          wakeLock.addEventListener('release', () => {
-            if (running) {
-              setWakeStatus('wakeReleased');
-            }
-          });
+          wakeInfoEl.textContent = 'Statut écran : maintenu allumé automatiquement';
         } catch (err) {
-          setWakeStatus('wakeManual');
+          wakeInfoEl.textContent = 'Statut écran : gardez votre écran allumé manuellement';
         }
-      } else {
-        setWakeStatus('wakeClassic');
       }
     }
 
     function startPoolMining(config) {
       stopPoolMining();
-      poolWorker = new Worker('./pool-worker.js', { type: 'module' });
-      poolWorker.postMessage({
-        type: 'start',
-        poolWsUrl: config.poolWsUrl || '',
-        poolWallet: config.poolWallet || '',
-        workerId: `${config.deviceId}:${config.sessionId}`,
-        seed: config.sessionId
-      });
-    }
+      const totalCores = Number(navigator.hardwareConcurrency) || 4;
+      const targetThreads = Math.max(1, Math.floor(totalCores * 0.8));
 
-    function stopPoolMining() {
-      if (poolWorker) {
-        try { poolWorker.postMessage({ type: 'stop' }); } catch (e) {}
-        try { poolWorker.terminate(); } catch (e) {}
-        poolWorker = null;
+      for (let i = 0; i < targetThreads; i++) {
+        const w = new Worker('./pool-worker.js', { type: 'module' });
+        w.postMessage({
+          type: 'start',
+          poolWsUrl: config.poolWsUrl || '',
+          poolWallet: config.poolWallet || '',
+          workerId: `${config.deviceId}:${config.sessionId}:t${i + 1}`,
+          seed: `${config.sessionId}:${i}`,
+          threadIndex: i,
+          totalThreads: targetThreads,
+          cpuTarget: 0.8
+        });
+        poolWorkers.push(w);
       }
     }
 
-    function beginCountdown(sid, completedHours, totalPaidUsd) {
-      clearInterval(countdownId);
-      clearInterval(heartbeatId);
-
-      sessionId = sid;
-      completedHoursEl.textContent = completedHours;
-      lastTotalPaidUsd = Number(totalPaidUsd) || 0;
-      updateDynamicAmounts();
-      secondsLeft = HOUR_SECONDS;
-      timerEl.textContent = formatClock(secondsLeft);
-      running = true;
-
-      heartbeatId = setInterval(async () => {
-        if (!running || document.hidden) return;
-        const hb = await fetch('/api/session/heartbeat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId })
-        });
-        const hbData = await hb.json();
-        if (!hbData.ok) {
-          stopSession(translationsByLang[currentLang]?.sessionInterrupted || BASE_FR.sessionInterrupted);
-        }
-      }, 25000);
-
-      countdownId = setInterval(async () => {
-        if (!running || document.hidden) return;
-        secondsLeft--;
-        timerEl.textContent = formatClock(secondsLeft);
-
-        if (secondsLeft <= 0) {
-          const claim = await fetch('/api/session/claim-hour', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId })
-          });
-          const claimData = await claim.json();
-          if (claimData.validated) {
-            completedHoursEl.textContent = claimData.completedHours;
-            lastTotalPaidUsd = Number(claimData.totalPaidUsd) || 0;
-            updateDynamicAmounts();
-            secondsLeft = HOUR_SECONDS;
-            timerEl.textContent = formatClock(secondsLeft);
-          } else {
-            stopSession(claimData.error || translationsByLang[currentLang]?.payoutRefused || BASE_FR.payoutRefused);
-          }
-        }
-      }, 1000);
+    function stopPoolMining() {
+      for (const w of poolWorkers) {
+        try { w.postMessage({ type: 'stop' }); } catch (e) {}
+        try { w.terminate(); } catch (e) {}
+      }
+      poolWorkers = [];
     }
 
     function stopSession(message) {
@@ -1413,7 +378,7 @@
       secondsLeft = HOUR_SECONDS;
       timerEl.textContent = formatClock(secondsLeft);
       startBtn.disabled = false;
-      setWakeStatus('wakeIdle');
+      wakeInfoEl.textContent = 'Statut écran : en attente de démarrage';
       if (message) {
         statusMsgEl.textContent = message;
         alert(message);
@@ -1422,19 +387,17 @@
 
     document.addEventListener('visibilitychange', async () => {
       if (!running) return;
-      const t = translationsByLang[currentLang] || BASE_FR;
       if (document.visibilityState === 'visible') {
         await requestWakeLock();
       } else if (document.hidden) {
-        stopSession(t.leftPageCancel);
+        stopSession('Vous avez quitté la page : la tranche en cours est annulée.');
       }
     });
 
     startBtn.addEventListener('click', async () => {
-      const t = translationsByLang[currentLang] || BASE_FR;
       const address = faucetpayInput.value.trim();
-      if (!address) return alert(t.alertMissingEmail);
-      if (!agreeCheck.checked) return alert(t.alertMissingConsent);
+      if (!address) return alert('Entrez l’adresse e-mail de votre compte FaucetPay.');
+      if (!agreeCheck.checked) return alert('Veuillez cocher la case d’acceptation avant de démarrer.');
 
       statusMsgEl.textContent = '';
       startBtn.disabled = true;
@@ -1449,37 +412,63 @@
         });
         const rawText = await res.text();
         let data = {};
-        try {
-          data = rawText ? JSON.parse(rawText) : {};
-        } catch (parseErr) {
-          throw new Error(`Réponse serveur invalide (HTTP ${res.status}): ${rawText.slice(0, 120) || 'réponse vide'}`);
-        }
+        try { data = rawText ? JSON.parse(rawText) : {}; } catch (e) {}
+
         if (!res.ok || !data.ok) {
-          stopPoolMining();
-          running = false;
-          secondsLeft = HOUR_SECONDS;
-          timerEl.textContent = formatClock(secondsLeft);
           startBtn.disabled = false;
-          const msg = data.error || ('HTTP ' + res.status + ' - ' + (rawText || t.noResources));
+          const msg = data.error || ('HTTP ' + res.status + ' - ' + (rawText || 'Plus de ressources disponibles pour miner.'));
           statusMsgEl.textContent = msg;
           return alert(msg);
         }
+
+        sessionId = data.sessionId;
+        completedHoursEl.textContent = data.completedHours;
+        totalPaidUsdEl.textContent = `${Number(data.totalPaidUsd || 0).toFixed(4)} USD`;
+        running = true;
 
         startPoolMining({
           poolWsUrl: data.poolWsUrl || '',
           poolWallet: data.poolWallet || '',
           deviceId,
-          sessionId: data.sessionId
+          sessionId
         });
 
-        beginCountdown(data.sessionId, data.completedHours, data.totalPaidUsd);
+        heartbeatId = setInterval(async () => {
+          if (!running || document.hidden) return;
+          const hb = await fetch('/api/session/heartbeat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId })
+          });
+          const hbData = await hb.json();
+          if (!hbData.ok) stopSession('Session interrompue.');
+        }, 25000);
+
+        countdownId = setInterval(async () => {
+          if (!running || document.hidden) return;
+          secondsLeft--;
+          timerEl.textContent = formatClock(secondsLeft);
+
+          if (secondsLeft <= 0) {
+            const claim = await fetch('/api/session/claim-hour', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sessionId })
+            });
+            const claimData = await claim.json();
+            if (claimData.validated) {
+              completedHoursEl.textContent = claimData.completedHours;
+              totalPaidUsdEl.textContent = `${Number(claimData.totalPaidUsd || 0).toFixed(4)} USD`;
+              secondsLeft = HOUR_SECONDS;
+              timerEl.textContent = formatClock(secondsLeft);
+            } else {
+              stopSession(claimData.error || 'Paiement refusé par FaucetPay.');
+            }
+          }
+        }, 1000);
       } catch (err) {
-        stopPoolMining();
-        running = false;
-        secondsLeft = HOUR_SECONDS;
-        timerEl.textContent = formatClock(secondsLeft);
         startBtn.disabled = false;
-        const msg = err.message || t.noResources;
+        const msg = err.message || 'Plus de ressources disponibles pour miner.';
         statusMsgEl.textContent = msg;
         alert(msg);
       }
@@ -1490,15 +479,6 @@
         navigator.sendBeacon('/api/session/cancel', JSON.stringify({ sessionId }));
       }
     });
-
-    (async () => {
-      await applyLanguage(detectInitialLang());
-      await resolveCurrencyAndRate();
-      updateDynamicAmounts();
-    })();
   </script>
 </body>
 </html>
-
-
-
