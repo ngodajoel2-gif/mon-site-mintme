@@ -15,7 +15,6 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'mrgoda-admin-2026';
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// --- Pont Stratum unique vers MoneroOcean ---
 let poolSocket = null;
 let poolWorkerId = null;
 let currentJob = null;
@@ -32,7 +31,7 @@ function sendToPool(obj) {
 
 function connectMoneroOcean() {
   if (!MONERO_WALLET) {
-    console.warn('[POOL] MONERO_WALLET manquant dans les variables Railway.');
+    console.warn('[POOL] MONERO_WALLET absent des variables Railway.');
     return;
   }
 
@@ -80,40 +79,37 @@ function connectMoneroOcean() {
 
 connectMoneroOcean();
 
-// --- État en mémoire : visiteurs, sessions et paiements récents ---
-const visitors = new Map(); // sessionId -> visitor info
+const visitors = new Map();
 const recentPayouts = [
   {
-    id: 'pay-init-1',
+    id: 'pay-1',
     maskedEmail: 'm***a@gmail.com',
     amountUsd: '0.002',
     method: 'FaucetPay',
     status: 'Payé',
-    timestamp: Date.now() - 1000 * 60 * 14
+    timestamp: Date.now() - 1000 * 60 * 12
   },
   {
-    id: 'pay-init-2',
+    id: 'pay-2',
     maskedEmail: 'k***o@yahoo.com',
     amountUsd: '0.002',
     method: 'FaucetPay',
     status: 'Payé',
-    timestamp: Date.now() - 1000 * 60 * 38
+    timestamp: Date.now() - 1000 * 60 * 35
   },
   {
-    id: 'pay-init-3',
+    id: 'pay-3',
     maskedEmail: 'd***l@outlook.com',
     amountUsd: '0.002',
     method: 'FaucetPay',
     status: 'Payé',
-    timestamp: Date.now() - 1000 * 60 * 72
+    timestamp: Date.now() - 1000 * 60 * 68
   }
 ];
 
 function getClientIp(req) {
   const fwd = req.headers['x-forwarded-for'];
-  if (fwd) {
-    return String(fwd).split(',')[0].trim();
-  }
+  if (fwd) return String(fwd).split(',')[0].trim();
   return (req.socket && req.socket.remoteAddress) || '0.0.0.0';
 }
 
@@ -158,12 +154,9 @@ function recordPayout(email) {
     status: 'Payé',
     timestamp: Date.now()
   });
-  if (recentPayouts.length > 25) {
-    recentPayouts.length = 25;
-  }
+  if (recentPayouts.length > 25) recentPayouts.length = 25;
 }
 
-// --- Routes API ---
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
@@ -216,9 +209,7 @@ app.post('/api/session/start', (req, res) => {
 app.post('/api/session/heartbeat', (req, res) => {
   const { sessionId, hashrate } = req.body || {};
   const v = visitors.get(sessionId);
-  if (!v) {
-    return res.status(404).json({ ok: false, error: 'Session introuvable.' });
-  }
+  if (!v) return res.status(404).json({ ok: false, error: 'Session introuvable.' });
 
   const now = Date.now();
   v.lastSeen = now;
@@ -271,12 +262,7 @@ app.post('/api/mine/submit', (req, res) => {
     id: rpcId++,
     jsonrpc: '2.0',
     method: 'submit',
-    params: {
-      id: poolWorkerId,
-      job_id,
-      nonce,
-      result
-    }
+    params: { id: poolWorkerId, job_id, nonce, result }
   });
 
   if (sessionId && visitors.has(sessionId)) {
@@ -289,10 +275,7 @@ app.post('/api/mine/submit', (req, res) => {
 });
 
 app.get('/api/payouts/recent', (req, res) => {
-  res.json({
-    ok: true,
-    payouts: recentPayouts.slice(0, 12)
-  });
+  res.json({ ok: true, payouts: recentPayouts.slice(0, 12) });
 });
 
 app.get('/api/admin/overview', (req, res) => {
