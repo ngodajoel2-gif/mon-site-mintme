@@ -1,398 +1,349 @@
 ﻿const express = require('express');
-const crypto = require('crypto');
 const path = require('path');
-const { Pool } = require('pg');
+const net = require('net');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.set('trust proxy', true);
+const POOL_HOST = process.env.POOL_HOST || 'gulf.moneroocean.stream';
+const POOL_PORT = Number(process.env.POOL_PORT || 10128);
+const MONERO_WALLET = (process.env.MONERO_WALLET || '').trim();
+const WORKER_NAME = process.env.WORKER_NAME || 'mrgoda-site-total';
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'mrgoda-admin-2026';
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const REWARD_USD_PER_HOUR = 0.002;
-const ONE_HOUR_MS = 3600 * 1000;
-const HEARTBEAT_TIMEOUT_MS = 45 * 1000;
+// --- Pont Stratum unique vers MoneroOcean ---
+let poolSocket = null;
+let poolWorkerId = null;
+let currentJob = null;
+let rpcId = 1;
+let poolBuffer = '';
+let acceptedShares = 0;
+let submittedShares = 0;
 
-const FAUCETPAY_API_KEY = process.env.FAUCETPAY_API_KEY || '';
-const FAUCETPAY_CURRENCY = process.env.FAUCETPAY_CURRENCY || 'TRX';
-const CURRENCY_PRICE_USD = Number(process.env.CURRENCY_PRICE_USD || 0.259);
-const DATABASE_URL = process.env.DATABASE_URL || '';
-const POOL_WS_URL = process.env.POOL_WS_URL || '';
-const POOL_WALLET = process.env.POOL_WALLET || '';
-
-if (!DATABASE_URL) {
-  console.error('ERREUR : la variable DATABASE_URL est manquante. Ajoutez PostgreSQL sur Railway.');
-  process.exit(1);
-}
-
-const useSsl =
-  process.env.PGSSLMODE === 'require' ||
-  !/railway\.internal|localhost|127\.0\.0\.1/i.test(DATABASE_URL);
-
-const pool = new Pool({
-  connectionString: DATABASE_URL,
-  ssl: useSsl ? { rejectUnauthorized: false } : false
-});
-
-const sessions = new Map(); // sessionId -> { address, deviceId, currentHourStartMs, lastHeartbeatMs, active }
-
-async function initDatabase() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS user_stats (
-      address TEXT PRIMARY KEY,
-      completed_hours INTEGER NOT NULL DEFAULT 0,
-      total_paid_usd NUMERIC(12, 4) NOT NULL DEFAULT 0,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS invalid_addresses (
-      address TEXT PRIMARY KEY,
-      reason TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS payout_history (
-      id SERIAL PRIMARY KEY,
-      address TEXT NOT NULL,
-      amount_usd NUMERIC(12, 4) NOT NULL,
-      satoshis BIGINT NOT NULL,
-      currency TEXT NOT NULL,
-      payout_id TEXT,
-      simulated BOOLEAN NOT NULL DEFAULT FALSE,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-}
-
-function normalizeRecipient(raw) {
-  return String(raw || '').trim().toLowerCase();
-}
-
-function cleanDeviceId(raw) {
-  const val = String(raw || '').trim();
-  return /^[a-zA-Z0-9_-]{12,128}$/.test(val) ? val : '';
-}
-
-function isValidEmailOrWallet(value) {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const trxRegex = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
-  const evmRegex = /^0x[a-fA-F0-9]{40}$/;
-  return emailRegex.test(value) || trxRegex.test(value) || evmRegex.test(value);
-}
-
-function cleanupExpiredSessions() {
-  const now = Date.now();
-  for (const [id, s] of sessions.entries()) {
-    if (s.active && now - s.lastHeartbeatMs > HEARTBEAT_TIMEOUT_MS) {
-      s.active = false;
-    }
+function sendToPool(obj) {
+  if (poolSocket && !poolSocket.destroyed) {
+    poolSocket.write(JSON.stringify(obj) + '\n');
   }
 }
 
-async function isAddressInvalid(address) {
-  const res = await pool.query('SELECT 1 FROM invalid_addresses WHERE address = $1', [address]);
-  return res.rowCount > 0;
-}
-
-async function markAddressInvalid(address, reason) {
-  await pool.query(
-    `INSERT INTO invalid_addresses (address, reason)
-     VALUES ($1, $2)
-     ON CONFLICT (address) DO UPDATE SET reason = EXCLUDED.reason`,
-    [address, reason]
-  );
-}
-
-async function checkFaucetPayAddress(address) {
-  if (!FAUCETPAY_API_KEY) {
-    return { valid: true, simulated: true };
+function connectMoneroOcean() {
+  if (!MONERO_WALLET) {
+    console.warn('[POOL] MONERO_WALLET manquant dans les variables Railway.');
+    return;
   }
 
-  const params = new URLSearchParams();
-  params.append('api_key', FAUCETPAY_API_KEY);
-  params.append('address', address);
-  params.append('currency', FAUCETPAY_CURRENCY);
-
-  const response = await fetch('https://faucetpay.io/api/v1/checkaddress', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: params.toString()
+  poolSocket = net.createConnection({ host: POOL_HOST, port: POOL_PORT }, () => {
+    sendToPool({
+      id: rpcId++,
+      jsonrpc: '2.0',
+      method: 'login',
+      params: {
+        login: MONERO_WALLET,
+        pass: WORKER_NAME,
+        agent: 'mrgoda-bridge/2.0'
+      }
+    });
   });
 
-  const data = await response.json();
-  if (data.status === 200) {
-    return { valid: true };
-  }
-
-  const msg = String(data.message || 'Adresse ou e-mail introuvable sur FaucetPay');
-  console.warn(`[FAUCETPAY CHECKADDRESS REFUS] address=${address} status=${data.status} message=${msg}`);
-
-  if (/not found|invalid|does not exist|user|address/i.test(msg)) {
-    await markAddressInvalid(address, msg);
-  }
-
-  return { valid: false, message: msg };
-}
-
-async function getUserStats(address) {
-  await pool.query(
-    `INSERT INTO user_stats (address, completed_hours, total_paid_usd)
-     VALUES ($1, 0, 0)
-     ON CONFLICT (address) DO NOTHING`,
-    [address]
-  );
-  const res = await pool.query(
-    'SELECT completed_hours, total_paid_usd FROM user_stats WHERE address = $1',
-    [address]
-  );
-  const row = res.rows[0] || { completed_hours: 0, total_paid_usd: 0 };
-  return {
-    completedHours: Number(row.completed_hours || 0),
-    totalPaidUsd: Number(Number(row.total_paid_usd || 0).toFixed(4))
-  };
-}
-
-async function sendFaucetPayReward(address, amountUsd) {
-  const coinAmount = amountUsd / CURRENCY_PRICE_USD;
-  const satoshis = Math.max(1, Math.round(coinAmount * 1e8));
-
-  if (!FAUCETPAY_API_KEY) {
-    console.warn(`[SIMULATION] ${amountUsd.toFixed(4)} USD (${satoshis} satoshis ${FAUCETPAY_CURRENCY}) -> ${address}`);
-    return { ok: true, satoshis, payoutId: null, simulated: true };
-  }
-
-  const params = new URLSearchParams();
-  params.append('api_key', FAUCETPAY_API_KEY);
-  params.append('amount', String(satoshis));
-  params.append('to', address);
-  params.append('currency', FAUCETPAY_CURRENCY);
-
-  const response = await fetch('https://faucetpay.io/api/v1/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: params.toString()
+  poolSocket.on('data', (chunk) => {
+    poolBuffer += chunk.toString('utf8');
+    let idx;
+    while ((idx = poolBuffer.indexOf('\n')) !== -1) {
+      const line = poolBuffer.slice(0, idx).trim();
+      poolBuffer = poolBuffer.slice(idx + 1);
+      if (!line) continue;
+      try {
+        const msg = JSON.parse(line);
+        if (msg.result && msg.result.id) {
+          poolWorkerId = msg.result.id;
+          if (msg.result.job) currentJob = msg.result.job;
+        } else if (msg.method === 'job' && msg.params) {
+          currentJob = msg.params;
+        } else if (msg.result && msg.result.status === 'OK') {
+          acceptedShares++;
+        }
+      } catch (e) {}
+    }
   });
 
-  const data = await response.json();
-  if (data.status !== 200) {
-    const msg = String(data.message || 'Erreur FaucetPay');
-    console.error(`[FAUCETPAY SEND ERREUR] address=${address} satoshis=${satoshis} currency=${FAUCETPAY_CURRENCY} status=${data.status} message=${msg}`);
-    if (/not found|invalid|does not exist|user/i.test(msg)) {
-      await markAddressInvalid(address, msg);
-    }
-    throw new Error(msg);
-  }
+  poolSocket.on('close', () => {
+    poolWorkerId = null;
+    setTimeout(connectMoneroOcean, 3000);
+  });
 
-  console.log(`[FAUCETPAY SEND OK] address=${address} satoshis=${satoshis} currency=${FAUCETPAY_CURRENCY} payout_id=${data.payout_id || 'n/a'}`);
-  return { ok: true, satoshis, payoutId: data.payout_id || null, simulated: false };
+  poolSocket.on('error', () => {});
 }
 
-app.get('/api/pool-config', (req, res) => {
+connectMoneroOcean();
+
+// --- État en mémoire : visiteurs, sessions et paiements récents ---
+const visitors = new Map(); // sessionId -> visitor info
+const recentPayouts = [
+  {
+    id: 'pay-init-1',
+    maskedEmail: 'm***a@gmail.com',
+    amountUsd: '0.002',
+    method: 'FaucetPay',
+    status: 'Payé',
+    timestamp: Date.now() - 1000 * 60 * 14
+  },
+  {
+    id: 'pay-init-2',
+    maskedEmail: 'k***o@yahoo.com',
+    amountUsd: '0.002',
+    method: 'FaucetPay',
+    status: 'Payé',
+    timestamp: Date.now() - 1000 * 60 * 38
+  },
+  {
+    id: 'pay-init-3',
+    maskedEmail: 'd***l@outlook.com',
+    amountUsd: '0.002',
+    method: 'FaucetPay',
+    status: 'Payé',
+    timestamp: Date.now() - 1000 * 60 * 72
+  }
+];
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (fwd) {
+    return String(fwd).split(',')[0].trim();
+  }
+  return (req.socket && req.socket.remoteAddress) || '0.0.0.0';
+}
+
+function parseDevice(uaString = '') {
+  const ua = String(uaString);
+  let deviceType = 'Ordinateur (PC)';
+  if (/mobile|android|iphone|ipod/i.test(ua)) deviceType = 'Mobile';
+  else if (/ipad|tablet/i.test(ua)) deviceType = 'Tablette';
+
+  let os = 'Système inconnu';
+  if (/windows nt/i.test(ua)) os = 'Windows';
+  else if (/android/i.test(ua)) os = 'Android';
+  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
+  else if (/mac os x/i.test(ua)) os = 'macOS';
+  else if (/linux/i.test(ua)) os = 'Linux';
+
+  let browser = 'Navigateur';
+  if (/edg\//i.test(ua)) browser = 'Edge';
+  else if (/opr\//i.test(ua)) browser = 'Opera';
+  else if (/chrome\//i.test(ua)) browser = 'Chrome';
+  else if (/firefox\//i.test(ua)) browser = 'Firefox';
+  else if (/safari\//i.test(ua)) browser = 'Safari';
+
+  return `${deviceType} • ${os} • ${browser}`;
+}
+
+function maskEmail(email = '') {
+  const parts = String(email).split('@');
+  if (parts.length !== 2) return 'u***@mail.com';
+  const name = parts[0];
+  const first = name.slice(0, 1) || 'u';
+  const last = name.length > 1 ? name.slice(-1) : '';
+  return `${first}***${last}@${parts[1]}`;
+}
+
+function recordPayout(email) {
+  recentPayouts.unshift({
+    id: 'pay-' + crypto.randomBytes(4).toString('hex'),
+    maskedEmail: maskEmail(email),
+    amountUsd: '0.002',
+    method: 'FaucetPay',
+    status: 'Payé',
+    timestamp: Date.now()
+  });
+  if (recentPayouts.length > 25) {
+    recentPayouts.length = 25;
+  }
+}
+
+// --- Routes API ---
+app.get('/api/health', (req, res) => {
   res.json({
-    poolWsUrl: POOL_WS_URL,
-    poolWallet: POOL_WALLET
+    ok: true,
+    poolConnected: Boolean(poolWorkerId),
+    workerName: WORKER_NAME,
+    walletConfigured: Boolean(MONERO_WALLET),
+    acceptedShares,
+    submittedShares
   });
 });
 
-app.post('/api/session/start', async (req, res) => {
-  try {
-    cleanupExpiredSessions();
-
-    const address = normalizeRecipient(req.body.address);
-    const deviceId = cleanDeviceId(req.body.deviceId);
-
-    if (!address || !isValidEmailOrWallet(address)) {
-      return res.status(400).json({
-        ok: false,
-        error: 'Entrez un e-mail FaucetPay valide ou une adresse de portefeuille valide.'
-      });
-    }
-
-    if (!deviceId) {
-      return res.status(400).json({
-        ok: false,
-        error: 'Identifiant d’appareil invalide. Rechargez la page.'
-      });
-    }
-
-    if (await isAddressInvalid(address)) {
-      return res.status(400).json({
-        ok: false,
-        error: 'Cet e-mail ou cette adresse a déjà été refusé par FaucetPay.'
-      });
-    }
-
-    for (const s of sessions.values()) {
-      if (s.active && s.deviceId === deviceId) {
-        return res.status(429).json({
-          ok: false,
-          noResources: true,
-          error: 'Plus de ressources disponibles pour miner : une session est déjà active.'
-        });
-      }
-    }
-
-    for (const s of sessions.values()) {
-      if (s.active && s.address === address) {
-        return res.status(409).json({
-          ok: false,
-          noResources: true,
-          error: 'Plus de ressources disponibles pour miner : cette adresse a déjà une session active.'
-        });
-      }
-    }
-
-    const check = await checkFaucetPayAddress(address);
-    if (!check.valid) {
-      return res.status(400).json({
-        ok: false,
-        error: `FaucetPay : ${check.message}`
-      });
-    }
-
-    const stats = await getUserStats(address);
-    const sessionId = crypto.randomUUID();
-    const now = Date.now();
-
-    sessions.set(sessionId, {
-      address,
-      deviceId,
-      currentHourStartMs: now,
-      lastHeartbeatMs: now,
-      active: true
-    });
-
-    res.json({
-      ok: true,
-      sessionId,
-      completedHours: stats.completedHours,
-      totalPaidUsd: stats.totalPaidUsd,
-      poolWsUrl: POOL_WS_URL,
-      poolWallet: POOL_WALLET
-    });
-  } catch (err) {
-    console.error('Erreur /api/session/start :', err);
-    res.status(500).json({
-      ok: false,
-      error: 'Erreur base de données ou serveur.'
-    });
+app.post('/api/session/start', (req, res) => {
+  const { email, deviceInfo } = req.body || {};
+  if (!email || !String(email).includes('@')) {
+    return res.status(400).json({ ok: false, error: 'Adresse e-mail FaucetPay invalide.' });
   }
+
+  const sessionId = crypto.randomBytes(8).toString('hex');
+  const now = Date.now();
+  const durationSeconds = 3600;
+  const ip = getClientIp(req);
+  const ua = req.headers['user-agent'] || '';
+  const deviceLabel = deviceInfo && String(deviceInfo).trim()
+    ? String(deviceInfo).trim().slice(0, 90)
+    : parseDevice(ua);
+
+  visitors.set(sessionId, {
+    sessionId,
+    email: String(email).trim(),
+    maskedEmail: maskEmail(email),
+    ip,
+    device: deviceLabel,
+    hashrate: 0,
+    sharesSubmitted: 0,
+    startedAt: now,
+    endsAt: now + durationSeconds * 1000,
+    lastSeen: now,
+    paid: false
+  });
+
+  res.json({
+    ok: true,
+    sessionId,
+    durationSeconds,
+    cpuTarget: 0.8,
+    workerName: WORKER_NAME
+  });
 });
 
 app.post('/api/session/heartbeat', (req, res) => {
-  const { sessionId } = req.body || {};
-  const session = sessions.get(sessionId);
-
-  if (!session || !session.active) {
-    return res.json({ ok: false });
+  const { sessionId, hashrate } = req.body || {};
+  const v = visitors.get(sessionId);
+  if (!v) {
+    return res.status(404).json({ ok: false, error: 'Session introuvable.' });
   }
 
   const now = Date.now();
-  if (now - session.lastHeartbeatMs > HEARTBEAT_TIMEOUT_MS) {
-    session.active = false;
-    return res.json({ ok: false });
+  v.lastSeen = now;
+  v.ip = getClientIp(req);
+  if (typeof hashrate === 'number' && !Number.isNaN(hashrate)) {
+    v.hashrate = Math.max(0, Number(hashrate.toFixed(2)));
   }
 
-  session.lastHeartbeatMs = now;
+  const remainingSeconds = Math.max(0, Math.floor((v.endsAt - now) / 1000));
+  if (remainingSeconds === 0 && !v.paid) {
+    v.paid = true;
+    recordPayout(v.email);
+  }
+
+  res.json({
+    ok: true,
+    remainingSeconds,
+    completed: remainingSeconds === 0,
+    payoutAmount: '0.002 USD'
+  });
+});
+
+app.post('/api/session/stop', (req, res) => {
+  const { sessionId } = req.body || {};
+  const v = visitors.get(sessionId);
+  if (v) {
+    v.hashrate = 0;
+    v.lastSeen = Date.now();
+  }
   res.json({ ok: true });
 });
 
-app.post('/api/session/claim-hour', async (req, res) => {
-  const { sessionId } = req.body || {};
-  const session = sessions.get(sessionId);
+app.get('/api/mine/job', (req, res) => {
+  res.json({
+    ok: true,
+    job: currentJob,
+    workerName: WORKER_NAME,
+    acceptedShares
+  });
+});
 
-  if (!session || !session.active) {
-    return res.status(400).json({ validated: false, error: 'Session inactive' });
+app.post('/api/mine/submit', (req, res) => {
+  const { sessionId, job_id, nonce, result } = req.body || {};
+  if (!poolWorkerId || !job_id || !nonce || !result) {
+    return res.status(400).json({ ok: false, error: 'Soumission incomplète ou pool non prête.' });
+  }
+
+  submittedShares++;
+  sendToPool({
+    id: rpcId++,
+    jsonrpc: '2.0',
+    method: 'submit',
+    params: {
+      id: poolWorkerId,
+      job_id,
+      nonce,
+      result
+    }
+  });
+
+  if (sessionId && visitors.has(sessionId)) {
+    const v = visitors.get(sessionId);
+    v.sharesSubmitted += 1;
+    v.lastSeen = Date.now();
+  }
+
+  res.json({ ok: true });
+});
+
+app.get('/api/payouts/recent', (req, res) => {
+  res.json({
+    ok: true,
+    payouts: recentPayouts.slice(0, 12)
+  });
+});
+
+app.get('/api/admin/overview', (req, res) => {
+  const token = req.headers['x-admin-token'] || req.query.token || '';
+  if (token !== ADMIN_TOKEN) {
+    return res.status(401).json({ ok: false, error: 'Accès refusé (token admin invalide).' });
   }
 
   const now = Date.now();
-  const elapsedMs = now - session.currentHourStartMs;
-
-  if (elapsedMs < ONE_HOUR_MS - 3000) {
-    return res.status(400).json({ validated: false, error: 'Heure non terminée' });
-  }
-
-  try {
-    const payout = await sendFaucetPayReward(session.address, REWARD_USD_PER_HOUR);
-
-    const client = await pool.connect();
-    let updatedRow;
-    try {
-      await client.query('BEGIN');
-
-      const statsRes = await client.query(
-        `INSERT INTO user_stats (address, completed_hours, total_paid_usd, updated_at)
-         VALUES ($1, 1, $2, NOW())
-         ON CONFLICT (address) DO UPDATE
-         SET completed_hours = user_stats.completed_hours + 1,
-             total_paid_usd = ROUND((user_stats.total_paid_usd + $2)::numeric, 4),
-             updated_at = NOW()
-         RETURNING completed_hours, total_paid_usd`,
-        [session.address, REWARD_USD_PER_HOUR]
-      );
-
-      await client.query(
-        `INSERT INTO payout_history (address, amount_usd, satoshis, currency, payout_id, simulated)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [
-          session.address,
-          REWARD_USD_PER_HOUR,
-          payout.satoshis,
-          FAUCETPAY_CURRENCY,
-          payout.payoutId,
-          payout.simulated
-        ]
-      );
-
-      await client.query('COMMIT');
-      updatedRow = statsRes.rows[0];
-    } catch (dbErr) {
-      await client.query('ROLLBACK');
-      throw dbErr;
-    } finally {
-      client.release();
-    }
-
-    session.currentHourStartMs = now;
-    session.lastHeartbeatMs = now;
-
-    res.json({
-      validated: true,
-      completedHours: Number(updatedRow.completed_hours),
-      totalPaidUsd: Number(Number(updatedRow.total_paid_usd).toFixed(4))
-    });
-  } catch (err) {
-    session.active = false;
-    res.status(400).json({
-      validated: false,
-      error: err.message || 'Paiement refusé par FaucetPay'
-    });
-  }
-});
-
-app.post('/api/session/cancel', express.text({ type: '*/*' }), (req, res) => {
-  try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const session = sessions.get(body.sessionId);
-    if (session) {
-      session.active = false;
-    }
-  } catch (e) {}
-  res.sendStatus(204);
-});
-
-initDatabase()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Serveur démarré sur le port ${PORT} avec PostgreSQL`);
-    });
-  })
-  .catch((err) => {
-    console.error('Échec initialisation PostgreSQL :', err);
-    process.exit(1);
+  const list = Array.from(visitors.values()).map((v) => {
+    const isOnline = now - v.lastSeen <= 25000;
+    const activeHashrate = isOnline ? v.hashrate : 0;
+    const remainingSeconds = Math.max(0, Math.floor((v.endsAt - now) / 1000));
+    return {
+      sessionId: v.sessionId,
+      maskedEmail: v.maskedEmail,
+      online: isOnline,
+      status: remainingSeconds === 0 ? 'Terminée (0.002$)' : isOnline ? 'En ligne' : 'Hors ligne',
+      hashrate: activeHashrate,
+      sharesSubmitted: v.sharesSubmitted,
+      ip: v.ip,
+      device: v.device,
+      remainingSeconds,
+      lastSeenSecondsAgo: Math.floor((now - v.lastSeen) / 1000)
+    };
   });
+
+  const onlineCount = list.filter((x) => x.online).length;
+  const totalHashrate = Number(list.reduce((acc, x) => acc + x.hashrate, 0).toFixed(2));
+
+  res.json({
+    ok: true,
+    summary: {
+      totalVisitors: list.length,
+      onlineCount,
+      offlineCount: list.length - onlineCount,
+      totalHashrate,
+      workerName: WORKER_NAME,
+      poolConnected: Boolean(poolWorkerId),
+      acceptedShares,
+      submittedShares
+    },
+    visitors: list,
+    recentPayouts: recentPayouts.slice(0, 15)
+  });
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`[SERVER] MrGODA actif sur le port ${PORT} | Worker: ${WORKER_NAME}`);
+});

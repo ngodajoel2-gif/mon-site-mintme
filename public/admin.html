@@ -1,0 +1,246 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MrGODA — Tableau de bord Administrateur</title>
+  <style>
+    :root {
+      --bg: #060a12;
+      --card: #0e1626;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    a { color: #60a5fa; text-decoration: none; font-size: 0.9rem; }
+    .auth-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      min-width: 240px;
+    }
+    button {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .kpi span { display: block; color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; }
+    .kpi strong { font-size: 1.5rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .pill-on {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .pill-off {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Tableau de bord Admin — MrGODA</h1>
+      <a href="/">← Retour page visiteur</a>
+    </header>
+
+    <div class="auth-bar">
+      <input type="password" id="tokenInput" placeholder="Clé admin (ADMIN_TOKEN)" />
+      <button id="connectBtn">Actualiser / Connecter</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <span>Personnes en ligne (actives)</span>
+        <strong id="kpiOnline" style="color:var(--green);">0</strong>
+      </div>
+      <div class="kpi">
+        <span>Personnes hors ligne</span>
+        <strong id="kpiOffline" style="color:var(--red);">0</strong>
+      </div>
+      <div class="kpi">
+        <span>Vitesse totale cumulée</span>
+        <strong id="kpiHashrate">0.0 H/s</strong>
+      </div>
+      <div class="kpi">
+        <span>Parts acceptées (Pool)</span>
+        <strong id="kpiShares">0</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Visiteurs & Sessions en temps réel</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>État</th>
+            <th>Utilisateur</th>
+            <th>Vitesse</th>
+            <th>Parts</th>
+            <th>Adresse IP</th>
+            <th>Appareil / Navigateur</th>
+            <th>Temps restant</th>
+          </tr>
+        </thead>
+        <tbody id="visitorsBody">
+          <tr><td colspan="7" style="color:var(--muted);">Entrez votre clé admin pour charger les données.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Paiements récents enregistrés</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Bénéficiaire</th>
+            <th>Montant</th>
+            <th>Méthode</th>
+            <th>Statut</th>
+            <th>Heure</th>
+          </tr>
+        </thead>
+        <tbody id="adminPayoutsBody">
+          <tr><td colspan="5" style="color:var(--muted);">Aucune donnée.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const tokenInput = document.getElementById('tokenInput');
+    const connectBtn = document.getElementById('connectBtn');
+    const visitorsBody = document.getElementById('visitorsBody');
+    const adminPayoutsBody = document.getElementById('adminPayoutsBody');
+
+    tokenInput.value = localStorage.getItem('mrgoda_admin_token') || 'mrgoda-admin-2026';
+
+    function fmtDuration(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    async function refreshAdmin() {
+      const token = tokenInput.value.trim();
+      localStorage.setItem('mrgoda_admin_token', token);
+      if (!token) return;
+
+      try {
+        const res = await fetch(`/api/admin/overview?token=${encodeURIComponent(token)}`, {
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          visitorsBody.innerHTML = `<tr><td colspan="7" style="color:#f87171;">${data.error || 'Erreur d’accès'}</td></tr>`;
+          return;
+        }
+
+        document.getElementById('kpiOnline').textContent = data.summary.onlineCount;
+        document.getElementById('kpiOffline').textContent = data.summary.offlineCount;
+        document.getElementById('kpiHashrate').textContent = `${data.summary.totalHashrate} H/s`;
+        document.getElementById('kpiShares').textContent = data.summary.acceptedShares;
+
+        if (!data.visitors.length) {
+          visitorsBody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">Aucun visiteur enregistré pour le moment.</td></tr>`;
+        } else {
+          visitorsBody.innerHTML = data.visitors.map((v) => `
+            <tr>
+              <td><span class="${v.online ? 'pill-on' : 'pill-off'}">${v.status}</span></td>
+              <td>${v.maskedEmail}</td>
+              <td><strong>${v.hashrate} H/s</strong></td>
+              <td>${v.sharesSubmitted}</td>
+              <td>${v.ip}</td>
+              <td>${v.device}</td>
+              <td>${fmtDuration(v.remainingSeconds)}</td>
+            </tr>
+          `).join('');
+        }
+
+        adminPayoutsBody.innerHTML = (data.recentPayouts || []).map((p) => `
+          <tr>
+            <td>${p.maskedEmail}</td>
+            <td>+${p.amountUsd} USD</td>
+            <td>${p.method}</td>
+            <td>${p.status}</td>
+            <td>${new Date(p.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    connectBtn.addEventListener('click', refreshAdmin);
+    refreshAdmin();
+    setInterval(refreshAdmin, 4000);
+  </script>
+</body>
+</html>
