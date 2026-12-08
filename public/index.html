@@ -1460,7 +1460,7 @@
           secondsLeft = HOUR_SECONDS;
           timerEl.textContent = formatClock(secondsLeft);
           startBtn.disabled = false;
-          const msg = data.error || t.noResources;
+          const msg = data.error || ('HTTP ' + res.status + ' - ' + (rawText || t.noResources));
           statusMsgEl.textContent = msg;
           return alert(msg);
         }
@@ -1499,5 +1499,6 @@
   </script>
 </body>
 </html>
+
 
 
